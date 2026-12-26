@@ -2709,6 +2709,25 @@
       },
       "src": "MEI_INTR_IMPL.yaml"
     },
+    "MGEILEN": {
+      "name": "MGEILEN",
+      "long_name": "Largest number of guest external interrupts in a supervisor interrupt domain",
+      "description": "The maximum `GEILEN` across all supervisor interrupt domains. It sets how many bits of `mgeien.GIF` are writable.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 63
+      },
+      "definedBy": {
+        "extension": {
+          "name": "Smgeien"
+        }
+      },
+      "requirements": {
+        "idl()": "(MXLEN == 32) -> MGEILEN <= 31;\n"
+      },
+      "src": "MGEILEN.yaml"
+    },
     "MIDELEG_DELEGATABLE": {
       "name": "MIDELEG_DELEGATABLE",
       "long_name": "Interrupts that can be delegated through mideleg",
