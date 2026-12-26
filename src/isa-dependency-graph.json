@@ -597,9 +597,23 @@
       "requires": [],
       "verified": "udb"
     },
+    "Smsd": {
+      "requires": [
+        {
+          "ext": "Sm",
+          "src": "udb",
+          "ref": "Smsd.yaml requirements.extension"
+        }
+      ]
+    },
     "Smsdia": {
-      "requires": [],
-      "verified": "none"
+      "requires": [
+        {
+          "ext": "Smsd",
+          "src": "udb",
+          "ref": "Smsdia.yaml requirements.extension"
+        }
+      ]
     },
     "Smstateen": {
       "requires": [],
