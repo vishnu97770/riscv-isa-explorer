@@ -62,6 +62,14 @@ someone silently. Each release below records its catalogue size.
 - **The `-march` decoder notes are readable in light theme** (#843). Their
   headings and chips kept the dark theme's pale green, yellow and orange on a
   white background. They now use each theme's own colours.
+- **The builder lists the instructions of a sub-extension selected on its own**
+  (#849). Adding Zmmul, Zaamo, Zca, Zve64d, Zkn or another subset to a base
+  added no instructions, or only some, to the instruction list and the YAML
+  export, because they are tagged for the parent extension. An instruction that
+  several selected extensions list appears once and names each of them.
+- **The builder's Accepted by row no longer shows "null+"** (#714). It read
+  the toolchain requirements back from the `-march` string, which failed on
+  some selections. It now takes the tokens the builder emits.
 
 ## [1.21.0] - 2026-12-11
 
