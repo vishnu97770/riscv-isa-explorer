@@ -524,6 +524,25 @@
       "requires": [],
       "verified": "udb"
     },
+    "Smgeien": {
+      "requires": [
+        {
+          "ext": "H",
+          "src": "udb",
+          "ref": "Smgeien.yaml requirements.extension"
+        },
+        {
+          "ext": "Smaia",
+          "src": "udb",
+          "ref": "Smgeien.yaml requirements.extension"
+        },
+        {
+          "ext": "Smsdia",
+          "src": "udb",
+          "ref": "Smgeien.yaml requirements.extension"
+        }
+      ]
+    },
     "Smidctrl": {
       "requires": [
         {

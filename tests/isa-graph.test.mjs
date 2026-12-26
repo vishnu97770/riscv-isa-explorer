@@ -79,6 +79,23 @@ test('Smsdia brings in Smsd and Sm, each edge cited to UDB', () => {
   }
 });
 
+test('Smgeien brings in Smsdia, Smaia and H, and what they need', () => {
+  const ref = 'Smgeien.yaml requirements.extension';
+  const node = DEPENDENCY_GRAPH.nodes.Smgeien;
+  assert.deepEqual(
+    node?.requires.map((e) => e.ext).sort(),
+    ['H', 'Smaia', 'Smsdia'],
+  );
+  assert.ok(node.requires.every((e) => e.src === 'udb' && e.ref === ref));
+  assert.ok(catalogIds.includes('Smgeien'), 'Smgeien needs a catalogue entry');
+
+  for (const base of ['RV32I', 'RV64I']) {
+    const { resolved } = resolveSelection({ selected: [base, 'Smgeien'], base });
+    for (const id of ['Smsdia', 'Smsd', 'Smaia', 'H', 'S', 'Sm'])
+      assert.ok(resolved.includes(id), `${base}: ${id}`);
+  }
+});
+
 test('Smidctrl cites UDB for both machine interrupt dependencies', () => {
   const requires = DEPENDENCY_GRAPH.nodes.Smidctrl?.requires;
   const ref = 'Smidctrl.yaml requirements.extension';
