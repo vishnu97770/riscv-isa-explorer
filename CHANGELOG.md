@@ -13,6 +13,13 @@ someone silently. Each release below records its catalogue size.
 
 ## [Unreleased]
 
+### Added
+
+- **Smsd (Supervisor Domains) is in the catalogue, and Smsdia requires it.**
+  Smsdia now shows UDB's name, version and state (0.9.0, frozen, was
+  development with no version). Selecting it adds Smsd and Sm, so a UDB export
+  with Smsdia no longer leaves out an extension that UDB requires.
+
 ### Changed
 
 - **A single `VLEN` dropdown under `Zvl32b` replaces the top vector length
