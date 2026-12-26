@@ -61,6 +61,24 @@ const cite = (ext, ref = 'test fixture') => ({ ext, src: 'udb', ref });
 // The shipped graph
 // ---------------------------------------------------------------------------
 
+test('Smsdia brings in Smsd and Sm, each edge cited to UDB', () => {
+  // Smsdia's SIDN field lives in msdcfg, a CSR that Smsd defines. Without the
+  // edge an exported configuration names Smsdia alone and UDB rejects it.
+  const { Smsd, Smsdia } = DEPENDENCY_GRAPH.nodes;
+  assert.deepEqual(Smsdia.requires, [
+    { ext: 'Smsd', src: 'udb', ref: 'Smsdia.yaml requirements.extension' },
+  ]);
+  assert.deepEqual(Smsd?.requires, [
+    { ext: 'Sm', src: 'udb', ref: 'Smsd.yaml requirements.extension' },
+  ]);
+  assert.notEqual(Smsd.catalogued, false, 'Smsd needs a catalogue entry to be exported');
+
+  for (const base of ['RV32I', 'RV64I']) {
+    const { resolved } = resolveSelection({ selected: [base, 'Smsdia'], base });
+    for (const id of ['Smsdia', 'Smsd', 'Sm']) assert.ok(resolved.includes(id), `${base}: ${id}`);
+  }
+});
+
 test('Smidctrl cites UDB for both machine interrupt dependencies', () => {
   const requires = DEPENDENCY_GRAPH.nodes.Smidctrl?.requires;
   const ref = 'Smidctrl.yaml requirements.extension';

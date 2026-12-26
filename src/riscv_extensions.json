@@ -80389,6 +80389,21 @@
       "version": "1.0.0"
     },
     {
+      "id": "Smsd",
+      "name": "Smsd",
+      "short": "Supervisor Domains",
+      "tags": [],
+      "desc": "Lets M-mode isolate supervisor domains with memory protection tables, using the mmpt and msdcfg CSRs.",
+      "use": "Isolating supervisor domains from each other",
+      "url": "https://github.com/riscv/riscv-smmtt/blob/main/modules/ROOT/pages/smsd.adoc",
+      "instructions": {},
+      "long_name": "Supervisor Domains",
+      "type": "privileged",
+      "behavior": "The `Smsd` extension provides Machine-level Supervisor Domains support,\nallowing M-mode firmware (the Root Domain Security Manager) to partition\nphysical memory permissions per supervisor domain via Memory Protection\nTables (MPT), assign hart-local Supervisor Domain Identifiers (`SDID`),",
+      "version": "0.9.0",
+      "state": "frozen"
+    },
+    {
       "id": "Smmpm",
       "name": "Smmpm",
       "short": "Pointer Masking (M-mode)",
@@ -81647,7 +81662,11 @@
       "use": "Direct interrupt delivery to supervisor domains",
       "url": "https://github.com/riscv/riscv-smmtt/blob/main/modules/ROOT/pages/smsdia.adoc",
       "instructions": {},
-      "state": "development"
+      "state": "frozen",
+      "long_name": "Supervisor Domain Interrupt Assignment",
+      "type": "privileged",
+      "behavior": "`Smsdia` lets M-mode software select which _supervisor interrupt domain_ of an\ninterrupt controller supplies a hart's supervisor-level and guest external\ninterrupts. It also adds the MSDEI interrupt, which reports external interrupts\npending in the domains that software enables.",
+      "version": "0.9.0"
     }
   ],
   "s_counters": [
