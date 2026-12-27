@@ -12,7 +12,8 @@
 // workspace root.
 //
 // SCOPE: metadata only — CSRs, long_name, type, version, state,
-// ratification_date and behavior. It deliberately does NOT write dependencies. Those live in
+// ratification_date and behavior, plus a new entry for each extension approved in
+// scripts/udb-discovery-scope.json. It deliberately does NOT write dependencies. Those live in
 // src/isa-dependency-graph.json, produced by scripts/seed-dependency-graph.mjs,
 // which distinguishes the four shapes UDB actually uses (allOf, anyOf/oneOf,
 // if/then, not:). Flattening them into one list inverts meaning — it yields
@@ -28,6 +29,8 @@ const { execFileSync } = require('child_process');
 // hoisted, so a later require would be in the TDZ when pass 1 runs.
 const YAML = require('yaml');
 const { manualVersions, pickVersion, reconcileStatus } = require('./udb-status.cjs');
+const { planDiscovery, uncataloguedFiles } = require('./udb-discovery.cjs');
+const { EXTENSION_ALIASES, UPSTREAM_PHANTOM_EXTENSIONS } = require('./check-udb-completeness.mjs');
 
 const workspaceRoot = process.cwd();
 const catalogPath = path.join(workspaceRoot, 'src', 'riscv_extensions.json');
@@ -375,6 +378,62 @@ try {
   process.exit(1);
 }
 
+// The ISA manual's ratified list, which outranks UDB in both passes that
+// write version and state (scripts/udb-status.cjs, #734).
+// A workspace without the snapshot (the tests' fixtures) has nothing to defer to.
+const manualStatusPath = path.join(workspaceRoot, 'src', 'isa-manual-status.json');
+const manualStatus = fs.existsSync(manualStatusPath)
+  ? JSON.parse(fs.readFileSync(manualStatusPath, 'utf8'))
+  : {};
+
+// ---- Discovery: UDB extensions the catalogue lacks ----
+//
+// Runs before entryIndex is built, so every pass below treats a new entry like
+// any other. The rules, and why being in UDB is not enough, are in
+// scripts/udb-discovery.cjs. Only files not named after a catalogue entry are
+// read, so a broken file is not counted here and again in pass 1c.
+const scopePath = path.join(workspaceRoot, 'scripts', 'udb-discovery-scope.json');
+const discovery = planDiscovery({
+  files: uncataloguedFiles(fs.readdirSync(UDB_EXT_DIR), catalog).map((file) => {
+    try {
+      return { file, doc: YAML.parse(fs.readFileSync(path.join(UDB_EXT_DIR, file), 'utf8')) };
+    } catch (err) {
+      parseFailures++;
+      return { file, error: err.message };
+    }
+  }),
+  // A workspace without the list (the tests' fixtures) approves nothing.
+  scope: fs.existsSync(scopePath) ? JSON.parse(fs.readFileSync(scopePath, 'utf8')) : {},
+  catalogue: catalog,
+  excluded: {
+    ...Object.fromEntries(
+      Object.entries(EXTENSION_ALIASES).map(([id, ours]) => [id, 'listed as ' + ours.join(', ')]),
+    ),
+    ...UPSTREAM_PHANTOM_EXTENSIONS,
+  },
+  manualStatus,
+});
+for (const line of discovery.warnings) console.warn('  warning: ' + line);
+if (discovery.errors.length) {
+  for (const line of discovery.errors) console.error('ERROR: ' + line);
+  console.error('Fix the file or scripts/udb-discovery-scope.json. Aborting without writing.');
+  process.exit(1);
+}
+for (const { category, entry } of discovery.additions) catalog[category].push(entry);
+
+console.log('Discovery: ' + discovery.additions.length + ' extension(s) added from UDB');
+for (const { category, entry } of discovery.additions) {
+  console.log('  added ' + entry.id + ' to ' + category);
+}
+for (const { id, reason } of discovery.refused) console.log('  not added, ' + id + ': ' + reason);
+if (discovery.unlisted.length) {
+  console.log('  in UDB, not on the approved list:');
+  for (const { id, state, version } of discovery.unlisted) {
+    console.log('    ' + id + ' (' + state + ' ' + version + ')');
+  }
+}
+console.log('');
+
 // Build a flat index of every catalog entry, keyed by id.
 // A duplicate id would silently overwrite the earlier entry here, so the
 // shadowed one would never be synced and never reported — warn instead of
@@ -426,13 +485,6 @@ const supervisorPattern = /^(Ss|Sm|Sv|Sd|Su|Sh|Sn)/;
  */
 const ALWAYS_WATCH = new Set([]);
 
-// The ISA manual's ratified list, which outranks UDB in both passes that
-// write version and state (scripts/udb-status.cjs, #734).
-// A workspace without the snapshot (the tests' fixtures) has nothing to defer to.
-const manualStatusPath = path.join(workspaceRoot, 'src', 'isa-manual-status.json');
-const manualStatus = fs.existsSync(manualStatusPath)
-  ? JSON.parse(fs.readFileSync(manualStatusPath, 'utf8'))
-  : {};
 const manualVersionOf = manualVersions(manualStatus, [...entryIndex.keys()]);
 
 const gaps = [];
@@ -450,7 +502,7 @@ console.log('Supervisor extensions without structured data: ' + gaps.length);
 console.log('Checking UDB at: ' + udbRoot);
 console.log('');
 
-let updated = 0;
+let updated = discovery.additions.length;
 let versionsWritten = 0;
 const stillMissing = [];
 const newlyPopulated = [];

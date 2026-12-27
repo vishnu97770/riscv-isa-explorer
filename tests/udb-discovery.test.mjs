@@ -5,9 +5,16 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import YAML from 'yaml';
 import discovery from '../scripts/udb-discovery.cjs';
 
 const { planDiscovery, uncataloguedFiles } = discovery;
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const ext = (name, over = {}) => ({
   kind: 'extension',
@@ -220,4 +227,191 @@ test('only YAML files whose name is not a catalogue id need reading', () => {
     'Za.yaml',
     'Zb.yaml',
   ]);
+});
+
+/*
+ * End to end: a made-up UDB and catalogue in a temporary directory, and the
+ * real scripts. The graph seeder writes beside itself, so it runs from a copy.
+ */
+const CURATED = {
+  id: 'Zold',
+  name: 'Zold',
+  tags: [],
+  desc: 'Curated words UDB does not have.',
+  use: 'Curated use',
+  url: 'https://example.com/zold',
+  instructions: {},
+  version: '1.0.0',
+  state: 'ratified',
+  ratification_date: '2020-01',
+};
+const SCOPE = {
+  Zfoo: { category: 'z_integer' },
+  Smfoo: { category: 's_trap', allowDraft: true },
+};
+
+function fixture(t, { scope = SCOPE, udbFiles = {} } = {}) {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'udb-discovery-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const write = (name, contents) => {
+    const target = path.join(dir, name);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, contents);
+  };
+  const read = (name) => fs.readFileSync(path.join(dir, name), 'utf8');
+
+  const udb = {
+    'ext/Zold.yaml': ext('Zold', {
+      versions: [{ version: '1.0.0', state: 'ratified', ratification_date: '2020-01' }],
+    }),
+    'ext/Zfoo.yaml': ext('Zfoo', { requirements: { extension: { name: 'Zold' } } }),
+    'ext/Smfoo.yaml': { ...inState('frozen'), name: 'Smfoo', type: 'privileged' },
+    'ext/Zsecret.yaml': { ...inState('development'), name: 'Zsecret' },
+    'csr/foocsr.yaml': {
+      name: 'foocsr',
+      long_name: 'Foo CSR',
+      address: 0x800,
+      priv_mode: 'U',
+      length: 32,
+      definedBy: { extension: { name: 'Zfoo' } },
+      fields: { BAR: { location: '3-0', type: 'RW', reset_value: 0 } },
+    },
+    'param/FOO_WIDTH.yaml': {
+      name: 'FOO_WIDTH',
+      description: 'Width.',
+      schema: { type: 'integer' },
+      definedBy: { extension: { name: 'Zfoo' } },
+    },
+    ...udbFiles,
+  };
+  for (const [name, doc] of Object.entries(udb)) {
+    write(`udb/spec/std/isa/${name}`, typeof doc === 'string' ? doc : YAML.stringify(doc));
+  }
+  write(
+    'src/riscv_extensions.json',
+    `${JSON.stringify({ z_integer: [CURATED], s_trap: [] }, null, 2)}\n`,
+  );
+  write('scripts/udb-discovery-scope.json', JSON.stringify(scope));
+  write(
+    'scripts/seed-dependency-graph.mjs',
+    fs.readFileSync(path.join(root, 'scripts', 'seed-dependency-graph.mjs')),
+  );
+  fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
+
+  const node = (...args) => spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8' });
+  const inRepo = (script) => path.join(root, 'scripts', script);
+  return {
+    dir,
+    read,
+    sync: (...flags) => node(inRepo('sync_udb_extensions.cjs'), 'udb', '--revision=test', ...flags),
+    syncAll() {
+      const runs = [
+        this.sync(),
+        node('scripts/seed-dependency-graph.mjs', '--udb', 'udb'),
+        node(inRepo('sync_udb_params.mjs'), 'udb'),
+      ];
+      for (const run of runs) assert.equal(run.status, 0, run.stdout + run.stderr);
+      return ['riscv_extensions', 'isa-dependency-graph', 'isa-params'].map((f) =>
+        read(`src/${f}.json`),
+      );
+    },
+  };
+}
+
+test('a new UDB extension reaches the catalogue, graph and parameters without a hand edit', (t) => {
+  const [catalogue, graph, params] = fixture(t).syncAll().map(JSON.parse);
+
+  assert.deepEqual(
+    catalogue.z_integer.map((e) => e.id),
+    ['Zold', 'Zfoo'],
+  );
+  const zfoo = catalogue.z_integer[1];
+  assert.equal(zfoo.desc, 'Zfoo long name');
+  assert.deepEqual(
+    [zfoo.version, zfoo.state, zfoo.ratification_date],
+    ['1.0.0', 'ratified', '2026-01'],
+  );
+  assert.equal(zfoo.csrs.foocsr.address, '0x800');
+  assert.deepEqual(zfoo.csrs.foocsr.fields.BAR, { bits: '3-0', type: 'RW', reset: '0' });
+
+  const [smfoo] = catalogue.s_trap;
+  assert.deepEqual([smfoo.id, smfoo.version, smfoo.state], ['Smfoo', '0.5.0', 'frozen']);
+
+  assert.deepEqual(
+    graph.nodes.Zfoo.requires.map((e) => [e.ext, e.src]),
+    [['Zold', 'udb']],
+  );
+  assert.ok(graph.nodes.Smfoo);
+  assert.equal(params.params.FOO_WIDTH.definedBy.extension.name, 'Zfoo');
+});
+
+test('a second sync changes no byte, and curated entries are kept', (t) => {
+  const workspace = fixture(t);
+  const first = workspace.syncAll();
+  assert.match(first[0], /"id": "Zfoo"/);
+  assert.deepEqual(workspace.syncAll(), first);
+  assert.deepEqual(JSON.parse(first[0]).z_integer[0], CURATED);
+});
+
+test('a description edited after the import survives the next sync', (t) => {
+  const workspace = fixture(t);
+  workspace.syncAll();
+  const edited = JSON.parse(workspace.read('src/riscv_extensions.json'));
+  edited.z_integer[1].desc = 'Better words.';
+  const entry = path.join(workspace.dir, 'src', 'riscv_extensions.json');
+  fs.writeFileSync(entry, `${JSON.stringify(edited, null, 2)}\n`);
+  assert.equal(JSON.parse(workspace.syncAll()[0]).z_integer[1].desc, 'Better words.');
+});
+
+test('an extension that is not approved is named in the output and stays out', (t) => {
+  const workspace = fixture(t);
+  const { stdout } = workspace.sync();
+  assert.match(stdout, /Zsecret \(development 0\.5\.0\)/);
+  assert.doesNotMatch(workspace.read('src/riscv_extensions.json'), /Zsecret/);
+});
+
+test('--dry-run reports a new extension and writes nothing', (t) => {
+  const workspace = fixture(t);
+  const before = workspace.read('src/riscv_extensions.json');
+  const { status, stdout } = workspace.sync('--dry-run');
+  assert.equal(status, 0);
+  assert.match(stdout, /added Zfoo to z_integer/);
+  assert.equal(workspace.read('src/riscv_extensions.json'), before);
+});
+
+test('an approved extension with a broken file stops the sync before it writes', (t) => {
+  const workspace = fixture(t, { udbFiles: { 'ext/Zfoo.yaml': 'name: [unclosed\n' } });
+  const before = workspace.read('src/riscv_extensions.json');
+  const { status, stderr } = workspace.sync();
+  assert.equal(status, 1);
+  assert.match(stderr, /Zfoo\.yaml could not be parsed/);
+  assert.equal(workspace.read('src/riscv_extensions.json'), before);
+});
+
+test('an unapproved broken file does not stop the approved ones', (t) => {
+  const workspace = fixture(t, { udbFiles: { 'ext/Zbad.yaml': 'name: [unclosed\n' } });
+  const { status, stderr } = workspace.sync();
+  assert.equal(status, 0);
+  assert.match(stderr, /Zbad\.yaml could not be parsed/);
+  assert.match(workspace.read('src/riscv_extensions.json'), /"id": "Zfoo"/);
+});
+
+test('the names the completeness check leaves out cannot be imported', (t) => {
+  const workspace = fixture(t, {
+    scope: { I: { category: 'z_integer' } },
+    udbFiles: { 'ext/I.yaml': ext('I') },
+  });
+  const { stdout } = workspace.sync();
+  assert.match(stdout, /I: .*RV32I/);
+  assert.doesNotMatch(workspace.read('src/riscv_extensions.json'), /"id": "I"/);
+});
+
+test('the approved list in this repository is valid', () => {
+  const json = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
+  const { errors } = planDiscovery({
+    files: [],
+    scope: json('scripts/udb-discovery-scope.json'),
+    catalogue: json('src/riscv_extensions.json'),
+  });
+  assert.deepEqual(errors, []);
 });
