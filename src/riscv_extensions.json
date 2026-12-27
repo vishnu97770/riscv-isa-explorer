@@ -81572,6 +81572,44 @@
       "state": "development"
     },
     {
+      "id": "Smijt",
+      "name": "Smijt",
+      "short": "Interrupt Jump Table (M)",
+      "tags": [],
+      "desc": "Lets the hart read an interrupt handler address from a table in memory and jump straight to it, through the mijt CSR.",
+      "use": "Fast interrupt handling in microcontrollers",
+      "url": "https://github.com/riscv/riscv-fast-interrupt/releases/download/v0.21/aclic-v0.21.pdf",
+      "instructions": {},
+      "long_name": "Interrupt jump table at Machine level",
+      "type": "privileged",
+      "csrs": {
+        "mijt": {
+          "address": "0x307",
+          "priv_mode": "M",
+          "length": "MXLEN",
+          "desc": "Machine Interrupt Jump Table Base Address",
+          "fields": {
+            "BASE": {
+              "bits": {
+                "rv32": "31-6",
+                "rv64": "63-6"
+              },
+              "type": "RW-R",
+              "reset": "UNDEFINED_LEGAL"
+            },
+            "SHAMT": {
+              "bits": "1-0",
+              "type": "dynamic",
+              "reset": "dynamic"
+            }
+          },
+          "source": "https://github.com/riscv/riscv-unified-db/blob/32b2577c2debf18b03930164aeaef30efbe8b6f9/spec/std/isa/csr/Smijt/mijt.yaml"
+        }
+      },
+      "version": "0.21.0",
+      "state": "development"
+    },
+    {
       "id": "Smclic",
       "name": "Smclic",
       "short": "Machine CLIC",

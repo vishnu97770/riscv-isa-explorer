@@ -71,6 +71,15 @@ test("UDB's own rules give UDB's answers", () => {
   assert.equal(mtvec([0, 1]), false);
 });
 
+test('mtvec offers interrupt jump table mode exactly when Smijt is selected', () => {
+  const holds = (exts, modes) =>
+    checkRequirements(P.MTVEC_MODES, ctx(exts, { MTVEC_ACCESS: 'rw', MTVEC_MODES: modes })).holds;
+  assert.equal(holds(['Smijt'], [0, 1, 3]), true);
+  assert.equal(holds([], [0, 1]), true);
+  assert.equal(holds([], [0, 1, 3]), false, 'mode 3 needs Smijt');
+  assert.equal(holds(['Smijt'], [0, 1]), false, 'Smijt needs mode 3');
+});
+
 // ---------------------------------------------------------------------------
 // paramModel.js: checkSchema
 // ---------------------------------------------------------------------------
