@@ -1,0 +1,3 @@
+SKIP  every example assembles  [set RISCV_CLANG to run]
+SKIP  every intrinsic example compiles to its instruction  [set RISCV_CLANG to run]
+SKIP  every intrinsic example under a vector subset compiles  [set RISCV_CLANG to run]
