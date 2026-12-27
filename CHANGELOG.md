@@ -15,6 +15,9 @@ someone silently. Each release below records its catalogue size.
 
 ### Added
 
+- **The UDB sync can add extensions the catalogue lacks**, once they are approved in
+  `scripts/udb-discovery-scope.json`. The list is empty, so no entry changes. See
+  `docs/udb-discovery.md`.
 - **Smijt (Interrupt jump table at Machine level) is in the catalogue**, with its
   `mijt` CSR and the `MIJT_BASE_ALIGNMENT` and `MIJT_SHAMT_LEGAL_VALUES` parameters
   from UDB. `MTVEC_MODES` now offers mode 3, which needs Smijt.
