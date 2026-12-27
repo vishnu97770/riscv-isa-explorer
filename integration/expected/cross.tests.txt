@@ -1,0 +1,6 @@
+FAIL  a CSR carries a fields map iff UDB defines that CSR
+FAIL  the UDB-derived files regenerate byte for byte from the pinned commit
+FAIL  the graph matches upstream, when a UDB checkout is available
+SKIP  every example assembles  [set RISCV_CLANG to run]
+SKIP  every intrinsic example compiles to its instruction  [set RISCV_CLANG to run]
+SKIP  every intrinsic example under a vector subset compiles  [set RISCV_CLANG to run]

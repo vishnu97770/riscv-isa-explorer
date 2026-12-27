@@ -1,0 +1,85 @@
+{
+  "rv32-Smsd": {
+    "expect": "valid",
+    "select": ["RV32I", "Smsd"],
+    "params": {
+      "PHYS_ADDR_WIDTH": 32
+    }
+  },
+  "rv32-Smsdia": {
+    "expect": "valid",
+    "select": ["RV32I", "Smsdia"],
+    "params": {
+      "PHYS_ADDR_WIDTH": 32
+    }
+  },
+  "rv32-Smgeien": {
+    "expect": "valid",
+    "select": ["RV32I", "Smgeien"],
+    "params": {
+      "PHYS_ADDR_WIDTH": 32,
+      "GSTAGE_MODE_BARE": true,
+      "VSSTAGE_MODE_BARE": true,
+      "MIDELEG_DELEGATABLE": [false, false, true, false, false, false, true, false, false, false, true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+      "NUM_EXTERNAL_GUEST_INTERRUPTS": 1,
+      "MGEILEN": 1
+    }
+  },
+  "rv32-Smijt": {
+    "expect": "valid",
+    "select": ["RV32I", "Smijt"],
+    "params": {
+      "PHYS_ADDR_WIDTH": 32,
+      "MTVEC_ACCESS": "rw",
+      "MTVEC_MODES": [0, 3]
+    }
+  },
+  "rv64-Smsd": {
+    "expect": "valid",
+    "select": ["RV64I", "Smsd"],
+    "params": {}
+  },
+  "rv64-Smsdia": {
+    "expect": "valid",
+    "select": ["RV64I", "Smsdia"],
+    "params": {}
+  },
+  "rv64-Smgeien": {
+    "expect": "valid",
+    "select": ["RV64I", "Smgeien"],
+    "params": {
+      "GSTAGE_MODE_BARE": true,
+      "VSSTAGE_MODE_BARE": true,
+      "MIDELEG_DELEGATABLE": [false, false, true, false, false, false, true, false, false, false, true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+      "NUM_EXTERNAL_GUEST_INTERRUPTS": 1,
+      "MGEILEN": 1
+    }
+  },
+  "rv64-Smijt": {
+    "expect": "valid",
+    "select": ["RV64I", "Smijt"],
+    "params": {
+      "MTVEC_ACCESS": "rw",
+      "MTVEC_MODES": [0, 3]
+    }
+  },
+  "rv32-Smgeien-MGEILEN-32": {
+    "expect": "MGEILEN",
+    "select": ["RV32I", "Smgeien"],
+    "params": {
+      "PHYS_ADDR_WIDTH": 32,
+      "GSTAGE_MODE_BARE": true,
+      "VSSTAGE_MODE_BARE": true,
+      "MIDELEG_DELEGATABLE": [false, false, true, false, false, false, true, false, false, false, true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+      "NUM_EXTERNAL_GUEST_INTERRUPTS": 1,
+      "MGEILEN": 32
+    }
+  },
+  "rv64-Smijt-no-mode-3": {
+    "expect": "MTVEC_MODES",
+    "select": ["RV64I", "Smijt"],
+    "params": {
+      "MTVEC_MODES": [0]
+    }
+  }
+}
