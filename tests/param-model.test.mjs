@@ -80,6 +80,28 @@ test('mtvec offers interrupt jump table mode exactly when Smijt is selected', ()
   assert.equal(holds(['Smijt'], [0, 1]), false, 'Smijt needs mode 3');
 });
 
+test('mideleg bit 14 (MSDEI) can be delegated only with Smsdia', () => {
+  const holds = (exts, delegatable) =>
+    checkRequirements(
+      P.MIDELEG_DELEGATABLE,
+      ctx(exts, {
+        MIDELEG_DELEGATABLE: Array.from({ length: 64 }, (_, bit) => delegatable.includes(bit)),
+      }),
+    ).holds;
+  assert.equal(holds(['Smsdia'], [14]), true);
+  assert.equal(holds(['Smsdia'], []), true);
+  assert.equal(holds([], []), true);
+  assert.equal(holds([], [14]), false, 'bit 14 needs Smsdia');
+  assert.equal(holds(['Smsdia'], [15]), false, 'bit 15 stays reserved');
+});
+
+test('Smsdia takes 1 to 64 supervisor interrupt domains', () => {
+  const domains = P.NUM_SUPERVISOR_INTERRUPT_DOMAINS;
+  assert.deepEqual(domains?.definedBy, { extension: { name: 'Smsdia' } });
+  for (const count of [1, 32, 33, 64]) assert.deepEqual(checkSchema(count, domains.schema), []);
+  for (const count of [0, 65]) assert.ok(checkSchema(count, domains.schema).length, `${count}`);
+});
+
 // ---------------------------------------------------------------------------
 // paramModel.js: checkSchema
 // ---------------------------------------------------------------------------

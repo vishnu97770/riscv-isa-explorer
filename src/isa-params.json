@@ -2767,11 +2767,6 @@
                 },
                 {
                   "name": "MIDELEG_DELEGATABLE",
-                  "index": 14,
-                  "equal": false
-                },
-                {
-                  "name": "MIDELEG_DELEGATABLE",
                   "index": 15,
                   "equal": false
                 }
@@ -2880,6 +2875,22 @@
               "param": {
                 "name": "MIDELEG_DELEGATABLE",
                 "index": 13,
+                "equal": false
+              }
+            }
+          },
+          {
+            "if": {
+              "not": {
+                "extension": {
+                  "name": "Smsdia"
+                }
+              }
+            },
+            "then": {
+              "param": {
+                "name": "MIDELEG_DELEGATABLE",
+                "index": 14,
                 "equal": false
               }
             }
@@ -4527,6 +4538,22 @@
         }
       },
       "src": "NUM_PMP_ENTRIES.yaml"
+    },
+    "NUM_SUPERVISOR_INTERRUPT_DOMAINS": {
+      "name": "NUM_SUPERVISOR_INTERRUPT_DOMAINS",
+      "long_name": "Number of supervisor interrupt domains",
+      "description": "The number of supervisor interrupt domains connected to the hart. With _N_ domains, they are numbered 0 to _N_-1.",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 64
+      },
+      "definedBy": {
+        "extension": {
+          "name": "Smsdia"
+        }
+      },
+      "src": "NUM_SUPERVISOR_INTERRUPT_DOMAINS.yaml"
     },
     "NUM_USABLE_PMP_ENTRIES": {
       "name": "NUM_USABLE_PMP_ENTRIES",

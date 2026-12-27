@@ -7693,6 +7693,16 @@
                   "name": "Sscofpmf"
                 }
               }
+            },
+            "MSDEI": {
+              "bits": "14",
+              "type": "dynamic",
+              "reset": "0",
+              "defined_by": {
+                "extension": {
+                  "name": "Smsdia"
+                }
+              }
             }
           },
           "source": "https://github.com/riscv/riscv-unified-db/blob/50af91800fbd353f366da4b3a35a215508dee07d/spec/std/isa/csr/mideleg.yaml"
@@ -8236,6 +8246,16 @@
                   "name": "Sscofpmf"
                 }
               }
+            },
+            "MSDEIE": {
+              "bits": "14",
+              "type": "RW-R",
+              "reset": "UNDEFINED_LEGAL",
+              "defined_by": {
+                "extension": {
+                  "name": "Smsdia"
+                }
+              }
             }
           },
           "source": "https://github.com/riscv/riscv-unified-db/blob/50af91800fbd353f366da4b3a35a215508dee07d/spec/std/isa/csr/sie.yaml"
@@ -8283,6 +8303,16 @@
               "defined_by": {
                 "extension": {
                   "name": "Sscofpmf"
+                }
+              }
+            },
+            "MSDEIP": {
+              "bits": "14",
+              "type": "RO-H",
+              "reset": "UNDEFINED_LEGAL",
+              "defined_by": {
+                "extension": {
+                  "name": "Smsdia"
                 }
               }
             }
@@ -24198,6 +24228,16 @@
                   "name": "Sscofpmf"
                 }
               }
+            },
+            "MSDEI": {
+              "bits": "14",
+              "type": "dynamic",
+              "reset": "0",
+              "defined_by": {
+                "extension": {
+                  "name": "Smsdia"
+                }
+              }
             }
           },
           "source": "https://github.com/riscv/riscv-unified-db/blob/50af91800fbd353f366da4b3a35a215508dee07d/spec/std/isa/csr/mideleg.yaml"
@@ -24300,6 +24340,16 @@
               "defined_by": {
                 "extension": {
                   "name": "Sscofpmf"
+                }
+              }
+            },
+            "MSDEIE": {
+              "bits": "14",
+              "type": "RW",
+              "reset": "UNDEFINED_LEGAL",
+              "defined_by": {
+                "extension": {
+                  "name": "Smsdia"
                 }
               }
             }
@@ -24449,6 +24499,16 @@
               "defined_by": {
                 "extension": {
                   "name": "Sscofpmf"
+                }
+              }
+            },
+            "MSDEIP": {
+              "bits": "14",
+              "type": "RO-H",
+              "reset": "0",
+              "defined_by": {
+                "extension": {
+                  "name": "Smsdia"
                 }
               }
             }
@@ -84436,7 +84496,65 @@
       "long_name": "Supervisor Domain Interrupt Assignment",
       "type": "privileged",
       "behavior": "`Smsdia` lets M-mode software select which _supervisor interrupt domain_ of an\ninterrupt controller supplies a hart's supervisor-level and guest external\ninterrupts. It also adds the MSDEI interrupt, which reports external interrupts\npending in the domains that software enables.",
-      "version": "0.9.0"
+      "version": "0.9.0",
+      "csrs": {
+        "msideie": {
+          "address": "0x74f",
+          "priv_mode": "M",
+          "length": 64,
+          "desc": "Machine Supervisor Interrupt Domain External Interrupt Enable",
+          "fields": {
+            "ENABLE": {
+              "bits": "63-0",
+              "type": "RW-R",
+              "reset": "UNDEFINED_LEGAL"
+            }
+          },
+          "source": "https://github.com/riscv/riscv-unified-db/blob/50af91800fbd353f366da4b3a35a215508dee07d/spec/std/isa/csr/Smsdia/msideie.yaml"
+        },
+        "msideieh": {
+          "address": "0x75f",
+          "priv_mode": "M",
+          "length": 32,
+          "desc": "Upper 32 bits of Machine Supervisor Interrupt Domain External Interrupt Enable",
+          "fields": {
+            "ENABLE": {
+              "bits": "31-0",
+              "type": "RW-R",
+              "reset": "UNDEFINED_LEGAL"
+            }
+          },
+          "source": "https://github.com/riscv/riscv-unified-db/blob/50af91800fbd353f366da4b3a35a215508dee07d/spec/std/isa/csr/Smsdia/msideieh.yaml"
+        },
+        "msideip": {
+          "address": "0xf4f",
+          "priv_mode": "M",
+          "length": 64,
+          "desc": "Machine Supervisor Interrupt Domain External Interrupt Pending",
+          "fields": {
+            "PENDING": {
+              "bits": "63-0",
+              "type": "RO-H",
+              "reset": "0"
+            }
+          },
+          "source": "https://github.com/riscv/riscv-unified-db/blob/50af91800fbd353f366da4b3a35a215508dee07d/spec/std/isa/csr/Smsdia/msideip.yaml"
+        },
+        "msideiph": {
+          "address": "0xf5f",
+          "priv_mode": "M",
+          "length": 32,
+          "desc": "Upper 32 bits of Machine Supervisor Interrupt Domain External Interrupt Pending",
+          "fields": {
+            "PENDING": {
+              "bits": "31-0",
+              "type": "RO-H",
+              "reset": "0"
+            }
+          },
+          "source": "https://github.com/riscv/riscv-unified-db/blob/50af91800fbd353f366da4b3a35a215508dee07d/spec/std/isa/csr/Smsdia/msideiph.yaml"
+        }
+      }
     },
     {
       "id": "Smgeien",
