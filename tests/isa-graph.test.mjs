@@ -96,6 +96,14 @@ test('Smgeien brings in Smsdia, Smaia and H, and what they need', () => {
   }
 });
 
+test('Smijt is in the catalogue and needs no other extension', () => {
+  assert.ok(catalogIds.includes('Smijt'), 'Smijt needs a catalogue entry');
+  assert.deepEqual(DEPENDENCY_GRAPH.nodes.Smijt?.requires, []);
+
+  const smidctrl = resolveSelection({ selected: ['RV64I', 'Smidctrl'], base: 'RV64I' });
+  assert.ok(!smidctrl.resolved.includes('Smijt'), 'no other ACLIC extension pulls it in');
+});
+
 test('Smidctrl cites UDB for both machine interrupt dependencies', () => {
   const requires = DEPENDENCY_GRAPH.nodes.Smidctrl?.requires;
   const ref = 'Smidctrl.yaml requirements.extension';

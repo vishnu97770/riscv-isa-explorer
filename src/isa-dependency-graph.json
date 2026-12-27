@@ -557,6 +557,10 @@
         }
       ]
     },
+    "Smijt": {
+      "requires": [],
+      "verified": "udb"
+    },
     "Smmpm": {
       "requires": [
         {
