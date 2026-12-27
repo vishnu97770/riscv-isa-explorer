@@ -1,0 +1,326 @@
+From 969ddb61b79b5eb0edaa0b81a657b60c49f8cd11 Mon Sep 17 00:00:00 2001
+From: V Vishnu <vv162370@gmail.com>
+Date: Sun, 27 Dec 2026 16:38:21 +0530
+Subject: [PATCH] feat(ext): add Smijt extension and mijt CSR (#6)
+
+Add Smijt from the ACLIC v0.21 spec, its mijt CSR and the parameters for
+the table alignment and the legal SHAMT values. Add interrupt jump table
+mode (3) to mtvec, which is available only with Smijt.
+
+Signed-off-by: V Vishnu <vv162370@gmail.com>
+---
+ spec/std/isa/csr/Smijt/mijt.yaml              | 54 ++++++++++++
+ spec/std/isa/csr/mtvec.yaml                   |  6 +-
+ spec/std/isa/ext/Smijt.yaml                   | 31 +++++++
+ spec/std/isa/param/MIJT_BASE_ALIGNMENT.yaml   | 88 +++++++++++++++++++
+ .../isa/param/MIJT_SHAMT_LEGAL_VALUES.yaml    | 24 +++++
+ spec/std/isa/param/MTVEC_MODES.yaml           | 43 ++++++---
+ 6 files changed, 233 insertions(+), 13 deletions(-)
+ create mode 100644 spec/std/isa/csr/Smijt/mijt.yaml
+ create mode 100644 spec/std/isa/ext/Smijt.yaml
+ create mode 100644 spec/std/isa/param/MIJT_BASE_ALIGNMENT.yaml
+ create mode 100644 spec/std/isa/param/MIJT_SHAMT_LEGAL_VALUES.yaml
+
+diff --git a/spec/std/isa/csr/Smijt/mijt.yaml b/spec/std/isa/csr/Smijt/mijt.yaml
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8e77806f743d943868664b9053945bd77773ba1
+--- /dev/null
++++ b/spec/std/isa/csr/Smijt/mijt.yaml
+@@ -0,0 +1,54 @@
++# Copyright (c) V Vishnu
++# SPDX-License-Identifier: BSD-3-Clause-Clear
++
++# yaml-language-server: $schema=../../../../schemas/csr_schema.json
++
++$schema: "csr_schema.json#"
++kind: csr
++name: mijt
++long_name: Machine Interrupt Jump Table Base Address
++address: 0x307
++writable: true
++priv_mode: M
++length: MXLEN
++definedBy:
++  extension:
++    name: Smijt
++description: |
++  Holds the base address of the M-mode interrupt jump table, which is used when
++  `mtvec.MODE` is 3.
++
++  The table entry for an interrupt is at address
++  (`mijt.BASE` << 6) + (offset << (`mijt.SHAMT` + log2(MXLEN/8))). The offset is the
++  minor interrupt identity for an external interrupt, and the negated major
++  interrupt identity for any other interrupt.
++fields:
++  BASE:
++    location_rv32: 31-6
++    location_rv64: 63-6
++    long_name: Interrupt jump table base
++    description: |
++      Bits [MXLEN-1:6] of the base address of the interrupt jump table.
++
++      The base address is aligned to `MIJT_BASE_ALIGNMENT` bytes. Address bits below
++      that alignment are read-only zero, so software can find the alignment by
++      writing ones to them and reading them back.
++    type: RW-R
++    reset_value: UNDEFINED_LEGAL
++    sw_write(csr_value): |
++      return csr_value.BASE & ~((MIJT_BASE_ALIGNMENT >> 6) - 1);
++  SHAMT:
++    location: 1-0
++    long_name: Jump table offset shift amount
++    description: |
++      Additional shift amount that is applied to the jump table offset. It adjusts
++      the offset for ABI-defined pointer sizes, or leaves space in each table entry,
++      for example for handler arguments.
++
++      Each entry takes (MXLEN/8) << `mijt.SHAMT` bytes.
++    type(): |
++      return ($array_size(MIJT_SHAMT_LEGAL_VALUES) == 1) ? CsrFieldType::RO : CsrFieldType::RWR;
++    reset_value(): |
++      return ($array_size(MIJT_SHAMT_LEGAL_VALUES) == 1) ? MIJT_SHAMT_LEGAL_VALUES[0] : UNDEFINED_LEGAL;
++    sw_write(csr_value): |
++      return $array_includes?(MIJT_SHAMT_LEGAL_VALUES, csr_value.SHAMT) ? csr_value.SHAMT : UNDEFINED_LEGAL_DETERMINISTIC;
+diff --git a/spec/std/isa/csr/mtvec.yaml b/spec/std/isa/csr/mtvec.yaml
+index b1cf4eced500caef8e49f2d4b5e9652745006738..7f07593524e4afd94dbfebe4abc7c728f92045d5 100644
+--- a/spec/std/isa/csr/mtvec.yaml
++++ b/spec/std/isa/csr/mtvec.yaml
+@@ -61,11 +61,15 @@ fields:
+     description: |
+       Vectoring mode for asynchronous interrupts.
+ 
+-      0 - Direct, 1 - Vectored
++      0 - Direct, 1 - Vectored, 3 - Interrupt jump table (only with the `Smijt` extension)
+ 
+       When Direct, all synchronous exceptions and asynchronous interrupts jump to (`mtvec.BASE` << 2).
+ 
+       When Vectored, asynchronous interrupts jump to (`mtvec.BASE` << 2 + `mcause.CODE`*4) while synchronous exceptions continue to jump to (`mtvec.BASE` << 2).
++
++      When Interrupt jump table, an interrupt reads an entry from the table that `mijt` points to. If the
++      least-significant bit of the entry is 1, the hart jumps to the handler address in the entry. If it is 0,
++      the hart jumps to (`mtvec.BASE` << 2).
+     type(): |
+       if (MTVEC_ACCESS == "ro") {
+         return CsrFieldType::RO;
+diff --git a/spec/std/isa/ext/Smijt.yaml b/spec/std/isa/ext/Smijt.yaml
+new file mode 100644
+index 0000000000000000000000000000000000000000..eaa27a11ad03a5b8cd3e89f6c8fe802fb283f35c
+--- /dev/null
++++ b/spec/std/isa/ext/Smijt.yaml
+@@ -0,0 +1,31 @@
++# Copyright (c) V Vishnu
++# SPDX-License-Identifier: BSD-3-Clause-Clear
++
++# yaml-language-server: $schema=../../../schemas/ext_schema.json
++
++$schema: "ext_schema.json#"
++kind: extension
++name: Smijt
++type: privileged
++long_name: Interrupt jump table at Machine level
++rvi_jira_issue: RVS-1017
++description: |
++  `Smijt` adds hardware vectoring of M-mode interrupts through an _interrupt jump
++  table_ in memory. When `mtvec.MODE` is 3, the hart reads the handler address of
++  an interrupt from the table that the `mijt` CSR points to, and jumps to it.
++
++  The table holds full XLEN-bit addresses, so a handler can be anywhere in the
++  address space. The least-significant bit of an entry enables vectoring. When it
++  is 0, the interrupt goes to the common entry point in `mtvec` instead.
++
++  The read of a table entry uses the data endianness and needs read permission in
++  M-mode. If the read faults, the interrupt trap is aborted and a synchronous
++  exception is taken instead.
++versions:
++  - version: "0.21.0"
++    state: development
++    release_date: "2026-11"
++    url: "https://github.com/riscv/riscv-fast-interrupt/releases/download/v0.21/aclic-v0.21.pdf"
++    repositories:
++      - url: https://github.com/riscv/riscv-fast-interrupt
++        branch: master
+diff --git a/spec/std/isa/param/MIJT_BASE_ALIGNMENT.yaml b/spec/std/isa/param/MIJT_BASE_ALIGNMENT.yaml
+new file mode 100644
+index 0000000000000000000000000000000000000000..53bb03c6ba426d98c6b7e758fcc4480a16c0cde6
+--- /dev/null
++++ b/spec/std/isa/param/MIJT_BASE_ALIGNMENT.yaml
+@@ -0,0 +1,88 @@
++# Copyright (c) V Vishnu
++# SPDX-License-Identifier: BSD-3-Clause-Clear
++
++# yaml-language-server: $schema=../../../schemas/param_schema.json
++
++$schema: param_schema.json#
++kind: parameter
++name: MIJT_BASE_ALIGNMENT
++long_name: Alignment of the interrupt jump table base address in `mijt`
++description: |
++  Alignment, in bytes, of the base address held in `mijt`. The specification
++  requires a power of two that is at least 64.
++schema:
++  description: An unsigned power of 2 greater than or equal to 64 that fits in 64 bits
++  default: 0x40
++  enum:
++    [
++      0x40,
++      0x80,
++      0x100,
++      0x200,
++      0x400,
++      0x800,
++      0x1000,
++      0x2000,
++      0x4000,
++      0x8000,
++      0x10000,
++      0x20000,
++      0x40000,
++      0x80000,
++      0x100000,
++      0x200000,
++      0x400000,
++      0x800000,
++      0x1000000,
++      0x2000000,
++      0x4000000,
++      0x8000000,
++      0x10000000,
++      0x20000000,
++      0x40000000,
++      0x80000000,
++      0x100000000,
++      0x200000000,
++      0x400000000,
++      0x800000000,
++      0x1000000000,
++      0x2000000000,
++      0x4000000000,
++      0x8000000000,
++      0x10000000000,
++      0x20000000000,
++      0x40000000000,
++      0x80000000000,
++      0x100000000000,
++      0x200000000000,
++      0x400000000000,
++      0x800000000000,
++      0x1000000000000,
++      0x2000000000000,
++      0x4000000000000,
++      0x8000000000000,
++      0x10000000000000,
++      0x20000000000000,
++      0x40000000000000,
++      0x80000000000000,
++      0x100000000000000,
++      0x200000000000000,
++      0x400000000000000,
++      0x800000000000000,
++      0x1000000000000000,
++      0x2000000000000000,
++      0x4000000000000000,
++      0x8000000000000000,
++    ]
++definedBy:
++  extension:
++    name: Smijt
++requirements:
++  if:
++    param:
++      name: MXLEN
++      equal: 32
++  then:
++    param:
++      name: MIJT_BASE_ALIGNMENT
++      lessThanOrEqual: 0x80000000
+diff --git a/spec/std/isa/param/MIJT_SHAMT_LEGAL_VALUES.yaml b/spec/std/isa/param/MIJT_SHAMT_LEGAL_VALUES.yaml
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ffd44d291fb7d03e9979fbcc2ac51cfb3fb5b5f
+--- /dev/null
++++ b/spec/std/isa/param/MIJT_SHAMT_LEGAL_VALUES.yaml
+@@ -0,0 +1,24 @@
++# Copyright (c) V Vishnu
++# SPDX-License-Identifier: BSD-3-Clause-Clear
++
++# yaml-language-server: $schema=../../../schemas/param_schema.json
++
++$schema: param_schema.json#
++kind: parameter
++name: MIJT_SHAMT_LEGAL_VALUES
++long_name: Legal values of `mijt.SHAMT`
++description: |
++  The set of values that `mijt.SHAMT` supports.
++
++  If only one value is given, `mijt.SHAMT` is read-only with that value.
++schema:
++  type: array
++  items:
++    type: integer
++    enum: [0, 1, 2, 3]
++  minItems: 1
++  maxItems: 4
++  uniqueItems: true
++definedBy:
++  extension:
++    name: Smijt
+diff --git a/spec/std/isa/param/MTVEC_MODES.yaml b/spec/std/isa/param/MTVEC_MODES.yaml
+index 1b0a61315ef6e77fffdf5365f32d5b3a73dfbc4d..831307ad7e03f068300a6b128fbf0332ef93b827 100644
+--- a/spec/std/isa/param/MTVEC_MODES.yaml
++++ b/spec/std/isa/param/MTVEC_MODES.yaml
+@@ -18,6 +18,9 @@ description: |
+       Direct; All traps set `pc` to `mtvec.BASE`
+     1::
+       Vectored; Asynchronous interrupts set `pc` to `mtvec.BASE` + 4 x cause.
++    3::
++      Interrupt jump table; Interrupts set `pc` to an address read from the table that `mijt`
++      points to. Only available with the `Smijt` extension.
+ 
+   If only one mode is given, `mtvec.MODE` is assumed to be read-only with that value.
+   Otherwise, `mtvec.MODE` is read-write.
+@@ -25,18 +28,34 @@ schema:
+   type: array
+   items:
+     type: integer
+-    enum: [0, 1]
++    enum: [0, 1, 3]
+   minItems: 1
+-  maxItems: 2
++  maxItems: 3
+   uniqueItems: true
+ requirements:
+-  # If `mtvec` is read-only, the mode cannot be changed.
+-  if:
+-    param:
+-      name: MTVEC_ACCESS
+-      equal: ro
+-  then:
+-    param:
+-      name: MTVEC_MODES
+-      size: true
+-      equal: 1
++  allOf:
++    # If `mtvec` is read-only, the mode cannot be changed.
++    - if:
++        param:
++          name: MTVEC_ACCESS
++          equal: ro
++      then:
++        param:
++          name: MTVEC_MODES
++          size: true
++          equal: 1
++    # Interrupt jump table mode exists if, and only if, Smijt is implemented.
++    - if:
++        param:
++          name: MTVEC_MODES
++          includes: 3
++      then:
++        extension:
++          name: Smijt
++    - if:
++        extension:
++          name: Smijt
++      then:
++        param:
++          name: MTVEC_MODES
++          includes: 3
