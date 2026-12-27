@@ -45,6 +45,7 @@ a row here and a test behind it.
 | Shared UDB instruction reader | `scripts/udb-instruction-reader.mjs` | `instruction-owners`, `udb-parser` |
 | Weekly UDB sync | `scripts/sync_udb_extensions.cjs` | `sync-tooling`, `csr-fields`, `catalog-coverage` |
 | The UDB sync takes each extension's version, state and ratification date from UDB on every run, deferring to the ISA manual's ratified list; the catalogue agrees with UDB at the pinned commit | `scripts/udb-status.cjs` | `udb-status` |
+| Deciding which UDB extensions the catalogue lacks may be imported | `scripts/udb-discovery.cjs`, `scripts/udb-discovery-scope.json` | `udb-discovery` |
 | Opcodes drift report | `scripts/check-opcodes-drift.mjs` | `opcodes-drift` |
 | Releasing issue assignments with no activity for 30 days (daily, `release-stale-claims.yml`) | `scripts/release-stale-claims.mjs` | `release-stale-claims` |
 | The fast test run (`npm run test:fast`, every test that needs no build) | `scripts/test-fast.mjs` | `test-fast` |

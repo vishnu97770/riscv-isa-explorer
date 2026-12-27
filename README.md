@@ -225,7 +225,7 @@ hand-written link to their specification's repository.
 | Sail, Spike and ACT links | the `sync-reference-impls` workflow, Mondays at 08:00 UTC, opens or updates a PR when an instruction gains or loses a link; new upstream commits alone do not, since the links are pinned |
 | instruction encodings | **by hand.** The `check-opcodes-drift` workflow, Mondays at 07:00 UTC, files an issue when upstream is ahead, or carries different bits under a name we list (drafts included) |
 | the UDB configuration export | the `udb-validate` workflow (UDB Export Check) runs riscv-unified-db's `udb validate cfg` on 402 exported configurations on every pull request that touches the export or its data, and Mondays at 10:00 UTC; a new structural failure fails the check |
-| new extensions | **by hand.** The weekly sync only enriches entries we already have; the `check-udb-completeness` workflow, Mondays at 09:00 UTC, keeps one issue updated with what riscv-unified-db has and we do not |
+| new extensions | **by approval.** The weekly sync adds only the UDB extensions listed in `scripts/udb-discovery-scope.json` (see [docs/udb-discovery.md](docs/udb-discovery.md)) and names the others; the `check-udb-completeness` workflow, Mondays at 09:00 UTC, keeps one issue updated with what riscv-unified-db has and we do not |
 
 `src/instr_dict.json` is hand-maintained on purpose and is not regenerated from
 riscv-opcodes. It carries entries upstream does not: 252 expanded vector segment
@@ -273,7 +273,10 @@ a jsdom smoke test that fails if the page renders blank.
 
 ## Adding an extension
 
-Add an entry to the appropriate group in `src/riscv_extensions.json`:
+For an extension riscv-unified-db has, approve it in
+`scripts/udb-discovery-scope.json` and let the sync write the entry:
+[docs/udb-discovery.md](docs/udb-discovery.md). Otherwise, add an entry to the
+appropriate group in `src/riscv_extensions.json`:
 
 ```json
 {
