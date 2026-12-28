@@ -36,13 +36,17 @@ jobs:
       - name: Checkout the explorer repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Clone riscv-unified-db
+      # Upstream syncs from official UDB. That would delete the extensions that only
+      # this fork's UDB has, so sync from the fork, and pin the commits it read.
+      - name: Clone the riscv-unified-db fork
         id: udb
         run: |
-          # Canonical location. riscv-software-src/ still redirects here, but
-          # relying on a redirect is one rename away from a silent failure.
-          git clone --depth 1 https://github.com/riscv/riscv-unified-db.git ../riscv-unified-db
-          echo "sha=$(git -C ../riscv-unified-db rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          . integration/versions.env
+          git clone --filter=blob:none "$UDB_FORK_REPO" ../riscv-unified-db
+          integration/pin-udb.sh ../riscv-unified-db
+          . integration/versions.env
+          echo "official=$UDB_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "fork=$UDB_FORK_COMMIT" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -52,33 +56,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync extension metadata
-        run: node scripts/sync_udb_extensions.cjs ../riscv-unified-db
-
-      # Dependencies come from the graph, not the catalog — one parser, one
-      # source of truth. Regenerating here means a new UDB extension arrives as
-      # a PR with its graph node already present, instead of one that trips the
-      # completeness gate in CI.
-      - name: Reseed the dependency graph
-        run: node scripts/seed-dependency-graph.mjs --udb ../riscv-unified-db
-
-      # Parameter DEFINITIONS, not values. Folded into this job rather than given
-      # its own cron because it reads the same clone at the same commit: one UDB
-      # change should produce one pull request, not two that a reviewer has to
-      # correlate. The file is sorted and carries no timestamp, so an unchanged
-      # upstream produces no diff and no PR.
-      - name: Sync parameter definitions
-        run: node scripts/sync_udb_params.mjs ../riscv-unified-db
-
-      # tests/pipeline.test.mjs requires every UDB-derived file to come from the
-      # same commit. These two were left out, so any week UDB moved, the new pin
-      # disagreed with instruction-metadata.json and "Validate the result"
-      # failed: the job passed only in weeks when upstream had not changed.
-      - name: Sync instruction metadata
-        run: node scripts/sync_instruction_metadata.mjs ../riscv-unified-db
-
-      - name: Sync profile optional sets
-        run: node scripts/sync-profile-optional.mjs ../riscv-unified-db
+      # All five in one job, because tests/pipeline.test.mjs requires every
+      # UDB-derived file to come from the same commit.
+      - name: Run the five UDB syncs
+        run: integration/run-syncs.sh . ../riscv-unified-db
 
       - name: Build
         run: npm run build
@@ -94,7 +75,7 @@ jobs:
           # nothing else; left out of this list, that sync would run, write the
           # file, find "no changes", open no pull request, and throw the update
           # away with the runner. Silently, once per run.
-          SYNCED="src/riscv_extensions.json src/isa-dependency-graph.json src/isa-params.json src/instruction-metadata.json src/profile-optional.json"
+          SYNCED="src/riscv_extensions.json src/isa-dependency-graph.json src/isa-params.json src/instruction-metadata.json src/profile-optional.json integration/versions.env"
           if git diff --quiet $SYNCED; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No new extension or parameter data in UDB."
@@ -130,20 +111,11 @@ jobs:
           signoff: true
           title: 'feat: sync extension data from UDB'
           body: |
-            Automated sync from [riscv-unified-db](https://github.com/riscv/riscv-unified-db).
-
-            **Synced from UDB commit `${{ steps.udb.outputs.sha }}`** — reproduce
-            this run locally with:
-
-            ```
-            git clone https://github.com/riscv/riscv-unified-db.git ../riscv-unified-db
-            git -C ../riscv-unified-db checkout ${{ steps.udb.outputs.sha }}
-            node scripts/sync_udb_extensions.cjs ../riscv-unified-db
-            node scripts/seed-dependency-graph.mjs --udb ../riscv-unified-db
-            node scripts/sync_udb_params.mjs ../riscv-unified-db
-            node scripts/sync_instruction_metadata.mjs ../riscv-unified-db
-            node scripts/sync-profile-optional.mjs ../riscv-unified-db
-            ```
+            Automated sync from this fork's riscv-unified-db, at
+            `${{ steps.udb.outputs.fork }}`, which is based on the official commit
+            `${{ steps.udb.outputs.official }}`. Both are now pinned in
+            `integration/versions.env`. Reproduce the data files with
+            `integration/run-syncs.sh . <a checkout of the fork at that commit>`.
 
             Five files may change, and they come from different parsers:
 
