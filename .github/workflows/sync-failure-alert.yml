@@ -50,6 +50,12 @@ jobs:
           CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           STARTED: ${{ github.event.workflow_run.run_started_at }}
         run: |
+          # A fork can have Issues turned off. The failed run is still red in the Actions tab.
+          if [ "$(gh api "repos/${GH_REPO}" --jq .has_issues)" = "false" ]; then
+            echo "::notice::Issues are turned off here, so ${NAME} (${CONCLUSION}) is not reported."
+            exit 0
+          fi
+
           marker="<!-- sync-failure: ${NAME} -->"
           existing=$(gh issue list --state open --label automated --limit 100 --json number,body \
             --jq "map(select(.body | contains(\"${marker}\"))) | .[0].number // empty")

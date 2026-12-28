@@ -68,6 +68,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A fork can have Issues turned off. The check still counts: its result is in
+          # the run summary.
+          has_issues=$(gh api "repos/${GITHUB_REPOSITORY}" --jq .has_issues)
+          echo "has_issues=${has_issues}" >> "$GITHUB_OUTPUT"
+          if [ "${has_issues}" = "false" ]; then
+            echo "::notice::Issues are turned off here, so no report issue is opened or updated."
+            exit 0
+          fi
+
           # Match on a marker in the body, so an unrelated issue with a similar
           # title cannot be mistaken for this report.
           number=$(gh issue list --state open --label automated --limit 100 --json number,body \
@@ -75,7 +84,7 @@ jobs:
           echo "number=${number}" >> "$GITHUB_OUTPUT"
 
       - name: Open or update the report
-        if: steps.drift.outputs.in_sync == 'false'
+        if: steps.drift.outputs.in_sync == 'false' && steps.existing.outputs.has_issues != 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           UPSTREAM_SHA: ${{ steps.opcodes.outputs.sha }}

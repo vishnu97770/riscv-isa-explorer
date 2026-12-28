@@ -17,13 +17,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { isBuiltin } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -725,4 +726,56 @@ test('Renovate holds webpack below 5.114, which builds a blank page (#854)', () 
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   const [major, minor] = lock.packages['node_modules/webpack'].version.split('.').map(Number);
   assert.ok(major === 5 && minor < 114, `the lock has webpack ${major}.${minor}`);
+});
+
+test('a workflow that reports in issues passes when Issues are off, and still reports when on', () => {
+  // `gh issue list` fails in a repository with Issues off, and so did every check
+  // that ended with it, whatever the check had found.
+  const dir = path.join(root, '.github', 'workflows');
+  const tmp = fs.mkdtempSync(path.join(tmpdir(), 'issues-off-'));
+  // Stands in for gh and node: the API says HAS_ISSUES, and any other call is
+  // logged, and fails when Issues are off, as gh does.
+  const stub = `#!/bin/sh
+if [ "$1" = api ]; then [ "$HAS_ISSUES" = error ] && exit 1; echo "$HAS_ISSUES"; exit 0; fi
+echo "$0 $*" >> "$CALLS"
+[ "$HAS_ISSUES" = true ]
+`;
+  for (const name of ['gh', 'node']) fs.writeFileSync(path.join(tmp, name), stub, { mode: 0o755 });
+  let checked = 0;
+  for (const file of fs.readdirSync(dir)) {
+    const { jobs } = parseYaml(fs.readFileSync(path.join(dir, file), 'utf8'));
+    const steps = Object.values(jobs).flatMap((job) => job.steps ?? []);
+    const first = steps.find((s) => /gh issue|release-stale-claims\.mjs/.test(s.run ?? ''));
+    if (!first) continue;
+    checked++;
+    const run = (hasIssues) => {
+      const calls = path.join(tmp, 'calls');
+      fs.writeFileSync(calls, '');
+      const { status } = spawnSync('bash', ['-e', '-c', first.run], {
+        cwd: tmp,
+        env: {
+          PATH: `${tmp}:${process.env.PATH}`,
+          HAS_ISSUES: hasIssues,
+          CALLS: calls,
+          GITHUB_REPOSITORY: 'someone/fork',
+          GH_REPO: 'someone/fork',
+          GITHUB_OUTPUT: path.join(tmp, 'output'),
+          GITHUB_STEP_SUMMARY: path.join(tmp, 'summary'),
+          NAME: 'A sync',
+          CONCLUSION: 'success',
+          APPLY: 'true',
+        },
+      });
+      return { status, called: fs.readFileSync(calls, 'utf8') !== '' };
+    };
+    assert.deepEqual(run('false'), { status: 0, called: false }, `${file}, Issues off`);
+    assert.deepEqual(run('true'), { status: 0, called: true }, `${file}, Issues on`);
+    // Not knowing must never look like off: the report would be lost in silence.
+    const unknown = run('error');
+    assert.ok(unknown.status !== 0 || unknown.called, `${file} hides a failed lookup`);
+    for (const step of steps.filter((s) => /gh issue create/.test(s.run ?? '') && s !== first))
+      assert.match(step.if, /&& steps\.existing\.outputs\.has_issues != 'false'$/, file);
+  }
+  assert.ok(checked >= 6, `expected the reporting workflows, found ${checked}`);
+  fs.rmSync(tmp, { recursive: true });
 });
