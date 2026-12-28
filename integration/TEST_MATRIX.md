@@ -26,7 +26,7 @@ Numbers are Explorer tests, listed below. Names in code are UDB test files.
 | Required dependencies                              | 2, 3, `test_smsdia.py` | 2, 4, `test_smgeien.py` | 2, 5, `test_smijt.py`  | Data, Model |
 | Optional or conditional extensions: there are none | 2                      | 2                       | 2                      | Data        |
 | Conditional parameter rules                        | 9                      | 10                      | 11, 12                 | Data        |
-| RV32 and RV64                                      | 2, 6, 13               | 2, 6, 10, 13            | 2, 6, 7, 8             | Data, Page  |
+| RV32 and RV64                                      | 2, 6, 13, 17, 18       | 2, 6, 10, 13            | 2, 6, 7, 8             | Data, Page  |
 | CSR address, width and fields                      | 13, `test_smsdia.py`   | 7, `test_smgeien.py`    | 7, `test_smijt.py`     | Data        |
 | CSR behavior in a generated hart                   | `tests/hart/smsdia`    | `tests/hart/smgeien`    | **none**               | Model       |
 | Legal and illegal parameter values                 | 14, `test_smsdia.py`   | 10, `test_smgeien.py`   | 8, 11, `test_smijt.py` | Data, Model |
@@ -53,6 +53,8 @@ Numbers are Explorer tests, listed below. Names in code are UDB test files.
 | 14  | `tests/param-model.test.mjs`  | Smsdia takes 1 to 64 supervisor interrupt domains                                         |
 | 15  | `tests/render-smoke.test.mjs` | adding Smsdia, Smgeien or Smijt on the page adds and locks what each one needs            |
 | 16  | `tests/sync-tooling.test.mjs` | a repeat sync from the experimental UDB changes nothing, and keeps curated text           |
+| 17  | `tests/csr-layout.test.mjs`   | a CSR is offered for RV64 by its UDB condition, not by its width                          |
+| 18  | `tests/render-views.test.mjs` | msideiph and msideieh are shown as RV32 only, msideip and msideie are not                 |
 
 `tests/coverage-map.test.mjs` fails when a test named here does not exist.
 
@@ -76,7 +78,8 @@ Numbers are Explorer tests, listed below. Names in code are UDB test files.
 ## Each new test fails without what it protects
 
 Tests 1, 2, 6, 7, 8, 12, 15 and 16 were added together. All eight fail on the data from before
-these extensions were added (upstream commit `2cf9b3f`). Then one thing at a time was broken in
+these extensions were added (upstream commit `2cf9b3f`). Tests 17 and 18 came later, and
+fail on the code and data from before CSRs kept their UDB condition (`40a5a41`). Then one thing at a time was broken in
 a copy. Only the first row is a bug that existed; the others protect data that was right.
 
 | Broken on purpose                                                                 | Tests that failed |
@@ -90,3 +93,5 @@ a copy. Only the first row is a bug that existed; the others protect data that w
 | Either half of the `MTVEC_MODES` rule for Smijt removed                           | 12 each           |
 | `msideie` field bits edited by hand                                               | 16                |
 | The sync overwrites curated text, of these or of another extension                | 16 each           |
+| UDB's RV32 condition ignored, lost, or guessed from the CSR's width               | 17, 18 each       |
+| The "RV32 only" label removed from the CSR details                                | 18                |

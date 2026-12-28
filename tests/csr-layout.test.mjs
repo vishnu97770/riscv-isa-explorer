@@ -148,6 +148,32 @@ test('RV32-only CSRs such as pmpcfg1 and mcycleh restrict width and hide the RV6
   assert.equal(csrDependsOnXlen(mstatus), true);
 });
 
+test('a CSR is offered for RV64 by its UDB condition, not by its width', () => {
+  // Smsdia: Supervisor Domains v0.9, smsdia.adoc, has the two high halves only
+  // when MXLEN is 32. pmpcfg1 is illegal on RV64 (norm:pmp_cfg_rv64_illegal),
+  // though its length is MXLEN; fcsr is 32 bits wide and on both.
+  const expected = [
+    ['Smsdia', 'msideiph', '32', [32]],
+    ['Smsdia', 'msideieh', '32', [32]],
+    ['Sm', 'mcycleh', '32', [32]],
+    ['Smdbltrp', 'mstatush', '32', [32]],
+    ['Sm', 'pmpcfg1', 'MXLEN', [32]],
+    ['Smsdia', 'msideip', '64', [32, 64]],
+    ['Smsdia', 'msideie', '64', [32, 64]],
+    ['Sm', 'pmpcfg0', 'MXLEN', [32, 64]],
+    ['F', 'fcsr', '32', [32, 64]],
+  ];
+  for (const [ext, name, length, xlens] of expected) {
+    const csr = csrOf(ext, name);
+    assert.equal(String(csr.length), length, `${name} length`);
+    assert.deepEqual(csrAvailableXlens(csr), xlens, name);
+    for (const xlen of [32, 64]) {
+      const shown = csrFields(csr, xlen).fields.length > 0;
+      assert.equal(shown, xlens.includes(xlen), `${name} fields on RV${xlen}`);
+    }
+  }
+});
+
 test('conditionTerms formats parameter inequalities and preserves XLEN for register conditions', () => {
   assert.deepEqual(conditionTerms({ param: { name: 'NUM_PMP_ENTRIES', greaterThan: 0 } }), [
     'NUM_PMP_ENTRIES > 0',

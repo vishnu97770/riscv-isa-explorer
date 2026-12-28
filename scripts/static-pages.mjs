@@ -22,6 +22,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { csrAvailableXlens } from '../src/csrLayout.js';
 import { CATALOGUE_GROUPS } from '../src/evolutionModel.js';
 import { tagRequires } from '../src/instructionMetadata.js';
 
@@ -160,11 +161,15 @@ function renderPage({ ext, groupLabel, node, requiredBy, metadata, ids, siteUrl 
 
   const csrs = Object.entries(ext.csrs ?? {});
   if (csrs.length) {
+    const only = (csr) => {
+      const xlens = csrAvailableXlens(csr);
+      return xlens.length === 1 ? ` (RV${xlens[0]} only)` : '';
+    };
     const rows = csrs
       .map(
         ([name, csr]) =>
           `<tr><td><code>${esc(name)}</code></td><td><code>${esc(csr.address)}</code></td>` +
-          `<td>${esc(csr.priv_mode)}</td><td>${esc(csr.desc)}</td></tr>`,
+          `<td>${esc(csr.priv_mode)}</td><td>${esc(csr.desc)}${only(csr)}</td></tr>`,
       )
       .join('');
     sections.push(

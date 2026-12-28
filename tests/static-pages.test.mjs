@@ -98,3 +98,22 @@ test('browsers that run JavaScript never see the crawler index', async () => {
     'the hiding rule must come before the index it hides',
   );
 });
+
+test('a page marks the CSRs that exist only on RV32', () => {
+  const row = (id, csr) =>
+    byPath.get(pagePathFor(id)).match(new RegExp(`<tr><td><code>${csr}</code>.*?</tr>`))[0];
+  for (const [id, csr] of [
+    ['Smsdia', 'msideiph'],
+    ['Smsdia', 'msideieh'],
+    ['Sm', 'mcycleh'],
+    ['Sm', 'pmpcfg1'],
+  ])
+    assert.match(row(id, csr), /\(RV32 only\)/, csr);
+  for (const [id, csr] of [
+    ['Smsdia', 'msideip'],
+    ['Smsdia', 'msideie'],
+    ['Sm', 'pmpcfg0'],
+    ['F', 'fcsr'],
+  ])
+    assert.doesNotMatch(row(id, csr), /only/, csr);
+});

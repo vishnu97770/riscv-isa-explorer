@@ -238,7 +238,10 @@ export default function CsrDetails({
             )}
             <div>
               <dt>Width</dt>
-              <dd>{lengthLabel}</dd>
+              <dd>
+                {lengthLabel}
+                {xlens.length === 1 && <span className="riscv-csr-only">RV{xlens[0]} only</span>}
+              </dd>
             </div>
             {owners.length > 0 && (
               <div>
