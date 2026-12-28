@@ -42,8 +42,15 @@ jobs:
       - name: Release stale claims
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
         run: |
+          # A fork can have Issues turned off, and then there are no claims.
+          if [ "$(gh api "repos/${GITHUB_REPOSITORY}" --jq .has_issues)" = "false" ]; then
+            echo "::notice::Issues are turned off here, so there are no claims to release."
+            exit 0
+          fi
+
           if [ "${APPLY}" = "true" ]; then
             node scripts/release-stale-claims.mjs --apply | tee report.txt
           else
