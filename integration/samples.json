@@ -81,5 +81,60 @@
     "params": {
       "MTVEC_MODES": [0]
     }
+  },
+  "rv32-Smsdia-64-domains": {
+    "expect": "valid",
+    "select": ["RV32I", "Smsdia"],
+    "params": {
+      "PHYS_ADDR_WIDTH": 32,
+      "NUM_SUPERVISOR_INTERRUPT_DOMAINS": 64
+    }
+  },
+  "rv64-Smijt-4096-byte-table": {
+    "expect": "valid",
+    "select": ["RV64I", "Smijt"],
+    "params": {
+      "MTVEC_ACCESS": "rw",
+      "MTVEC_MODES": [0, 3],
+      "MIJT_BASE_ALIGNMENT": 4096,
+      "MIJT_SHAMT_LEGAL_VALUES": [0, 1, 2, 3]
+    }
+  },
+  "rv64-Smsdia-65-domains": {
+    "expect": "NUM_SUPERVISOR_INTERRUPT_DOMAINS",
+    "select": ["RV64I", "Smsdia"],
+    "params": {
+      "NUM_SUPERVISOR_INTERRUPT_DOMAINS": 65
+    }
+  },
+  "rv64-Smgeien-one-domain-MGEILEN-2": {
+    "expect": "MGEILEN",
+    "select": ["RV64I", "Smgeien"],
+    "params": {
+      "GSTAGE_MODE_BARE": true,
+      "VSSTAGE_MODE_BARE": true,
+      "MIDELEG_DELEGATABLE": [false, false, true, false, false, false, true, false, false, false, true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
+      "NUM_EXTERNAL_GUEST_INTERRUPTS": 1,
+      "MGEILEN": 2,
+      "NUM_SUPERVISOR_INTERRUPT_DOMAINS": 1
+    }
+  },
+  "rv32-Smijt-table-above-4-GiB": {
+    "expect": "MIJT_BASE_ALIGNMENT",
+    "select": ["RV32I", "Smijt"],
+    "params": {
+      "PHYS_ADDR_WIDTH": 32,
+      "MTVEC_ACCESS": "rw",
+      "MTVEC_MODES": [0, 3],
+      "MIJT_BASE_ALIGNMENT": 4294967296
+    }
+  },
+  "rv64-mode-3-without-Smijt": {
+    "expect": "MTVEC_MODES",
+    "select": ["RV64I", "Sm"],
+    "params": {
+      "MTVEC_ACCESS": "rw",
+      "MTVEC_MODES": [0, 3]
+    }
   }
 }
