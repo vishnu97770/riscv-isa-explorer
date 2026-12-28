@@ -56,14 +56,23 @@ test('every UDB-derived file points at the same upstream commit', () => {
     if (m.source) assert.ok(m.source.includes(`/blob/${pin}/`), `${name}: ${m.source}`);
   }
 
-  const csrCommits = new Set();
+  // A CSR from an experimental fork links to that fork (docs/udb-source-links.md).
+  // The official links still share the pin, and one fork commit supplies the rest.
+  const official = new Set();
+  const forks = new Set();
   for (const ext of Object.values(catalog).flat().filter(Boolean)) {
     for (const csr of Object.values(ext.csrs ?? {})) {
-      const m = String(csr.source ?? '').match(/riscv-unified-db\/blob\/([0-9a-f]{40})\//);
-      if (m) csrCommits.add(m[1]);
+      if (!csr.source) continue;
+      const m = csr.source.match(
+        /^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/([0-9a-f]{40})\/spec\/std\/isa\/csr\/.+\.yaml$/,
+      );
+      assert.ok(m, `not a link to one commit of a CSR file: ${csr.source}`);
+      if (m[1] === graph.sources.udb.repo) official.add(m[2]);
+      else forks.add(`${m[1]}@${m[2]}`);
     }
   }
-  assert.deepEqual([...csrCommits], [pin], 'CSR source links in riscv_extensions.json');
+  assert.deepEqual([...official], [pin], 'official CSR source links in riscv_extensions.json');
+  assert.ok(forks.size <= 1, `CSR source links use more than one fork commit: ${[...forks]}`);
 });
 
 test('the UDB-derived files regenerate byte for byte from the pinned commit', (t) => {
