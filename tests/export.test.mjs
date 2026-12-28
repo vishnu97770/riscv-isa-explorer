@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import YAML from 'yaml';
 import { buildIsaConfigYaml } from '../src/exportUtils.js';
 import {
   COMPILER_COMPAT_NOTES,
@@ -261,6 +262,51 @@ test('the UDB format flags unratified pins rather than hiding them', () => {
   if (!yaml.includes(`name: ${draft.id},`)) return;
   assert.match(yaml, new RegExp(`name: ${draft.id},.*version may still change`));
   assert.ok(warnings.some((w) => /not ratified/.test(w)));
+});
+
+test('the UDB export of Smsdia, Smgeien and Smijt names each extension it needs, with a version', () => {
+  const expected = {
+    Smsdia: { Smsd: '0.9.0', Smsdia: '0.9.0' },
+    Smgeien: { Smsd: '0.9.0', Smsdia: '0.9.0', Smgeien: '0.9.0' },
+    Smijt: { Smijt: '0.8.0' },
+  };
+  const experimental = new Set(Object.values(expected).flatMap(Object.keys));
+  for (const [base, xlen] of [
+    ['RV32I', 32],
+    ['RV64I', 64],
+  ]) {
+    for (const [id, versions] of Object.entries(expected)) {
+      const ids = resolveSelection({ selected: [base, id], base }).resolved;
+      const { yaml } = buildIsaConfigYaml(ids, ALL, { format: 'udb' });
+      const { implemented_extensions: written, params } = YAML.parse(yaml);
+      const names = written.map((e) => e.name);
+      if (id === 'Smgeien') for (const dep of ['Smaia', 'H', 'S']) assert.ok(names.includes(dep));
+      assert.deepEqual(
+        Object.fromEntries(
+          written.filter((e) => experimental.has(e.name)).map((e) => [e.name, e.version]),
+        ),
+        Object.fromEntries(Object.entries(versions).map(([n, v]) => [n, `= ${v}`])),
+        `${base} ${id}`,
+      );
+      assert.equal(params.MXLEN, xlen);
+    }
+  }
+});
+
+test('the UDB export marks mtvec modes that do not match Smijt as invalid', () => {
+  const invalid = (select, modes) => {
+    const ids = resolveSelection({ selected: ['RV64I', ...select], base: 'RV64I' }).resolved;
+    const paramChoices = { MTVEC_ACCESS: 'rw', MTVEC_MODES: modes };
+    const { yaml, warnings } = buildIsaConfigYaml(ids, ALL, { format: 'udb', paramChoices });
+    const line = yaml.split('\n').find((l) => /^ {2}MTVEC_MODES:/.test(l));
+    const warned = warnings.some((w) => w.startsWith('MTVEC_MODES'));
+    assert.equal(/INVALID/.test(line), warned, 'the file and the page agree');
+    return warned;
+  };
+  assert.equal(invalid(['Sm'], [0, 1]), false);
+  assert.equal(invalid(['Smijt'], [0, 3]), false);
+  assert.equal(invalid(['Sm'], [0, 1, 3]), true, 'mode 3 without Smijt');
+  assert.equal(invalid(['Smijt'], [0, 1]), true, 'Smijt without mode 3');
 });
 
 test('the UDB export is reproducible', () => {

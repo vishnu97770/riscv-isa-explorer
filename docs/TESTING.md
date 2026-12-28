@@ -61,6 +61,9 @@ a row here and a test behind it.
 
 Test names are files in `tests/`, without `.test.mjs`.
 
+The experimental extensions (Smsdia, Smgeien, Smijt) have their own list, by requirement:
+[integration/TEST_MATRIX.md](../integration/TEST_MATRIX.md).
+
 ## What runs where
 
 | Check | CI (`ci.yml`) | Pre-push hook |

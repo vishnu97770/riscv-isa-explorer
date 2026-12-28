@@ -81572,7 +81572,7 @@
           "source": "https://github.com/vishnu97770/riscv-unified-db/blob/8285bd18185be5a062b0b06ac8c71bce1c4073eb/spec/std/isa/csr/Smijt/mijt.yaml"
         }
       },
-      "version": "0.21.0",
+      "version": "0.8.0",
       "state": "development"
     },
     {

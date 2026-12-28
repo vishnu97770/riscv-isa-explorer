@@ -104,6 +104,29 @@ test('Smijt is in the catalogue and needs no other extension', () => {
   assert.ok(!smidctrl.resolved.includes('Smijt'), 'no other ACLIC extension pulls it in');
 });
 
+test('Smsdia, Smgeien and Smijt resolve to exactly what they need on RV32 and RV64', () => {
+  const needs = {
+    Smsdia: ['Sm', 'Smsd', 'Smsdia'],
+    Smgeien: ['H', 'S', 'Sm', 'Smaia', 'Smgeien', 'Smsd', 'Smsdia', 'U'],
+    Smijt: ['Smijt'],
+  };
+  for (const base of ['RV32I', 'RV64I']) {
+    for (const [id, expected] of Object.entries(needs)) {
+      const result = resolveSelection({ selected: [base, id], base });
+      assert.deepEqual(result.resolved.toSorted(), [base, ...expected].toSorted(), `${base} ${id}`);
+      assert.deepEqual(result.conflicts, []);
+      assert.deepEqual(result.unknown, []);
+      // Neither specification makes a dependency of these depend on another
+      // extension. Their conditions are on parameters (tests/param-model).
+      assert.deepEqual(result.conditional, []);
+      assert.deepEqual(conditionallyImplied([base, id]), []);
+    }
+    // Nothing standard may bring an experimental extension in.
+    const { resolved } = resolveSelection({ selected: [base, 'H', 'Smaia'], base });
+    for (const id of ['Smsd', ...Object.keys(needs)]) assert.ok(!resolved.includes(id), id);
+  }
+});
+
 test('Smidctrl cites UDB for both machine interrupt dependencies', () => {
   const requires = DEPENDENCY_GRAPH.nodes.Smidctrl?.requires;
   const ref = 'Smidctrl.yaml requirements.extension';

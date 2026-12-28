@@ -727,6 +727,42 @@ test('a rejected -march import preserves the builder and a valid import replaces
   assert.deepEqual(realErrors(errors), []);
 });
 
+test('adding Smsdia, Smgeien or Smijt on the page adds and locks what each one needs', async () => {
+  const needs = {
+    Smsdia: ['Sm', 'Smsd'],
+    Smgeien: ['H', 'S', 'Sm', 'Smaia', 'Smsd', 'Smsdia', 'U'],
+    Smijt: [],
+  };
+  // One base for each extension, so that both widths are clicked through.
+  for (const [base, id] of [
+    ['RV32I', 'Smsdia'],
+    ['RV64I', 'Smgeien'],
+    ['RV32I', 'Smijt'],
+  ]) {
+    const { dom: d, errors } = await mountAt('https://example.test/', {
+      storage: { [BUILDER_KEY]: JSON.stringify({ workspaceIds: [base], builderMode: true }) },
+    });
+    const saved = () => JSON.parse(d.window.localStorage.getItem(BUILDER_KEY)).workspaceIds;
+    const button = (label) => d.window.document.querySelector(`button[aria-label="${label}"]`);
+    const add = `Add ${id} to ISA Configuration Builder`;
+    const remove = `Remove ${id} from ISA Configuration Builder`;
+    await waitFor(() => button(add));
+    assert.ok(button(add), `no button to add ${id}`);
+
+    button(add).click();
+    await waitFor(() => saved().includes(id) && button(remove));
+    assert.deepEqual(saved().toSorted(), [base, id, ...needs[id]].toSorted(), `${base} ${id}`);
+    assert.ok(button(remove), `${id} can be removed again`);
+    for (const dep of needs[id]) {
+      const lock = d.window.document.querySelector(
+        `#ext-${dep} button[aria-label^="${dep} is required by "]`,
+      );
+      assert.ok(lock, `${dep} is not locked while ${id} needs it`);
+    }
+    assert.deepEqual(realErrors(errors), []);
+  }
+});
+
 test('a configuration link asks before replacing a different saved one', async () => {
   const mine = JSON.stringify({
     workspaceIds: ['RV64I', 'M'],

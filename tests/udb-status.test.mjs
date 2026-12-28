@@ -171,6 +171,27 @@ test('majorMinor compares the way the manual check does', () => {
   assert.equal(majorMinor('1.0'), majorMinor('1.0.0'));
 });
 
+test('the experimental extensions have the version and state of their specifications', () => {
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const file = path.join(root, 'src', 'riscv_extensions.json');
+  const entries = Object.values(JSON.parse(fs.readFileSync(file, 'utf8'))).flat();
+  const status = (id) => {
+    const found = entries.filter((e) => e?.id === id);
+    assert.equal(found.length, 1, `${id} is in the catalogue ${found.length} times`);
+    const { version, state, ratification_date: ratified } = found[0];
+    return { version, state, ratified };
+  };
+  // Supervisor Domains v0.9, frozen.
+  for (const id of ['Smsd', 'Smsdia', 'Smgeien']) {
+    assert.deepEqual(status(id), { version: '0.9.0', state: 'frozen', ratified: undefined }, id);
+  }
+  // ACLIC release v0.21 calls itself "stable", which UDB records as 0.8.0 in
+  // development: riscv-unified-db pull requests 2502 and 2921 (Smidctrl).
+  const stable = { version: '0.8.0', state: 'development', ratified: undefined };
+  assert.deepEqual(status('Smijt'), stable);
+  assert.deepEqual(status('Smidctrl'), stable, 'the same document');
+});
+
 test('the catalogue agrees with UDB on version and state, except where the manual outranks it', (t) => {
   // The guard the fill-only sync lacked: CI clones UDB at the pinned commit,
   // so a stale version or state fails here instead of in the export check.
