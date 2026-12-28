@@ -64,6 +64,10 @@ someone silently. Each release below records its catalogue size.
 
 ### Fixed
 
+- **RV32-only CSRs are no longer shown as RV64 registers.** The catalogue keeps UDB's
+  condition for a CSR when it names an XLEN or a parameter. 119 registers, such as
+  `pmpcfg1`, `mcycleh`, `msideiph` and `msideieh`, have no RV64 layout now, and the
+  details and the static pages say "RV32 only". Upstream issue 862 reports the same.
 - **Smijt is listed as version 0.8.0**, not 0.21.0, which is the number of the ACLIC
   release. UDB records a stable specification as 0.8.0, as it does for Smidctrl.
 - **CSR source links open the file the data came from.** Links for data synced from a

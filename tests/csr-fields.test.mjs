@@ -362,6 +362,26 @@ test('every CSR UDB marks as *XLEN carries length MXLEN in the catalog', (t) => 
   }
 });
 
+test('a CSR keeps its UDB condition when that names an XLEN or a parameter', (t) => {
+  if (!haveUdb) return t.skip(SKIP);
+  const conditions = new Map();
+  for (const file of walkYaml(csrDir)) {
+    const doc = parseYAML(readFileSync(file, 'utf8'));
+    if (doc?.name) conditions.set(doc.name, doc.definedBy);
+  }
+  let kept = 0;
+  for (const [extId, csrs] of allCsrs()) {
+    for (const [name, csr] of Object.entries(csrs)) {
+      if (!conditions.has(name)) continue;
+      const condition = conditions.get(name);
+      const expected = /"(xlen|param)":/.test(JSON.stringify(condition)) ? condition : undefined;
+      assert.deepEqual(csr.defined_by, expected, `${extId}/${name}`);
+      if (expected) kept += 1;
+    }
+  }
+  assert.ok(kept > 100, `only ${kept} conditions kept`);
+});
+
 // ---------------------------------------------------------------------------
 // The bit-field backfill pass follows upstream corrections (issue #243).
 //
@@ -383,7 +403,13 @@ const SCRIPT = join(here, '..', 'scripts', 'sync_udb_extensions.cjs');
 /**
  * Run the sync on a temporary catalog and UDB checkout with one extension.
  */
-function runSyncOnFixture(catalogFields, udbCsrYaml, catalogLength = '32', additionalCsrs = {}) {
+function runSyncOnFixture(
+  catalogFields,
+  udbCsrYaml,
+  catalogLength = '32',
+  additionalCsrs = {},
+  catalogEntry = {},
+) {
   const ws = mkdtempSync(join(os.tmpdir(), 'csr-sync-ws-'));
   const udb = mkdtempSync(join(os.tmpdir(), 'csr-sync-udb-'));
   try {
@@ -394,6 +420,7 @@ function runSyncOnFixture(catalogFields, udbCsrYaml, catalogLength = '32', addit
       length: catalogLength,
       desc: 'Test CSR',
     };
+    Object.assign(testcsr, catalogEntry);
     if (catalogFields) testcsr.fields = catalogFields;
     const catalog = { base: [{ id: 'TestExt', name: 'Test', tags: [], csrs: { testcsr } }] };
     writeFileSync(join(ws, 'src', 'riscv_extensions.json'), JSON.stringify(catalog, null, 2) + '\n');
@@ -505,4 +532,24 @@ test('sync keeps MXLEN when UDB defines length 64 (e.g. sstateen0..3)', () => {
   );
   assert.equal(testcsr.length, 'MXLEN');
   assert.match(stdout, /CSR length pass: 0 XLEN-dependent CSR\(s\) updated to MXLEN/);
+});
+
+test('sync writes, corrects and removes the condition of a CSR already in the catalog', () => {
+  const rv32 = { allOf: [{ xlen: 32 }, { extension: { name: 'TestExt' } }] };
+  const yaml = UDB_TESTCSR.replace('definedBy: TestExt', `definedBy: ${JSON.stringify(rv32)}`);
+  assert.notEqual(yaml, UDB_TESTCSR);
+  const sync = (udbYaml, condition) => {
+    const { stdout, testcsr } = runSyncOnFixture(
+      { FOO: { ...FOO_UPSTREAM } },
+      udbYaml,
+      '32',
+      {},
+      condition ? { defined_by: condition } : {},
+    );
+    return [testcsr.defined_by, Number(stdout.match(/CSR condition pass: (\d+)/)?.[1])];
+  };
+  assert.deepEqual(sync(yaml), [rv32, 1], 'written');
+  assert.deepEqual(sync(yaml, { xlen: 64 }), [rv32, 1], 'corrected');
+  assert.deepEqual(sync(yaml, rv32), [rv32, 0], 'left alone when equal');
+  assert.deepEqual(sync(UDB_TESTCSR, rv32), [undefined, 1], 'removed when UDB drops it');
 });

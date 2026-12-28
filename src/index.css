@@ -3232,6 +3232,16 @@ pre,
   line-height: 16px;
   white-space: nowrap;
 }
+.riscv-csr-only {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--riscv-border-2);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
 .riscv-csr-muted {
   color: var(--riscv-text-3);
 }

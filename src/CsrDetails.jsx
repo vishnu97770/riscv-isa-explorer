@@ -11,6 +11,7 @@ import {
   groupCsrNames,
   resetLabel,
 } from './csrLayout.js';
+import { definedByXlen } from './instructionMetadata.js';
 
 // Names longer than this many characters per bit are set vertically, the way
 // the ISA manual's register diagrams label one-bit fields. That suits the side
@@ -99,7 +100,13 @@ export function CsrChipList({ csrs, selected, onSelect }) {
 
   const tip = (name) => {
     const csr = csrs[name] || {};
-    return [csr.desc, csr.address, csr.priv_mode && `${csr.priv_mode}-mode`]
+    const onlyXlen = definedByXlen(csr.defined_by);
+    return [
+      csr.desc,
+      csr.address,
+      csr.priv_mode && `${csr.priv_mode}-mode`,
+      onlyXlen && `RV${onlyXlen} only`,
+    ]
       .filter(Boolean)
       .join(' · ');
   };
@@ -177,7 +184,10 @@ export default function CsrDetails({
   onXlenChange,
 }) {
   const [xlenOwn, setXlenOwn] = useState(64);
-  const xlen = xlenProp ?? xlenOwn;
+  // A register that exists at one XLEN is drawn at that one, whatever was chosen
+  // for the last register. The choice itself is kept for the next.
+  const onlyXlen = definedByXlen(csr?.defined_by);
+  const xlen = onlyXlen ?? xlenProp ?? xlenOwn;
   const setXlen = onXlenChange ?? setXlenOwn;
   const [active, setActive] = useState(null);
   const rowRefs = useRef(new Map());
@@ -228,7 +238,10 @@ export default function CsrDetails({
             )}
             <div>
               <dt>Width</dt>
-              <dd>{lengthLabel}</dd>
+              <dd>
+                {lengthLabel}
+                {onlyXlen && <span className="riscv-csr-only">RV{onlyXlen} only</span>}
+              </dd>
             </div>
             {owners.length > 0 && (
               <div>
