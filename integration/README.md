@@ -51,7 +51,7 @@ and two of them failed here while another run was using the processor.
 |---|---|---|
 | UDB | `50af9180` | official; the commit both Explorers record |
 | UDB fork | `d2cba2be` | vishnu97770/riscv-unified-db `main`: the commit above, the four extensions, and one later upstream change to an editor package |
-| Explorer, official | `2cf9b3ff` | official `main`; the last upstream commit this fork merged |
+| Explorer, official | `2cf9b3ff` | official `main`; the upstream commit this fork was based on when the results were recorded |
 | ISA manual | `2c955229` | the commit in `src/isa-manual-status.json` |
 
 The fork's Explorer is not pinned. `experimental` and `cross` test the commit this
