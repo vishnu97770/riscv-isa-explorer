@@ -170,8 +170,7 @@ test('instructionSynopsis keeps the lead paragraph as plain text', () => {
 
 test('CI tests this fork with its UDB fork, and still compares it with official UDB', () => {
   // Merging upstream's workflows could undo any of these without a conflict.
-  const workflow = (name) =>
-    fs.readFileSync(path.join(root, '.github', 'workflows', name), 'utf8');
+  const workflow = (name) => fs.readFileSync(path.join(root, '.github', 'workflows', name), 'utf8');
   const ci = workflow('ci.yml');
   const buildAndTest = ci.slice(ci.indexOf('\n  build-and-test:'), ci.indexOf('\n  modern-march:'));
   for (const [name, text] of [
@@ -187,5 +186,21 @@ test('CI tests this fork with its UDB fork, and still compares it with official 
   assert.match(official, /checkout "\$UDB_REPO" "\$UDB_COMMIT"/);
   assert.match(official, /diff -u integration\/expected\/cross\.tests\.txt/);
   const deploy = ci.slice(ci.indexOf('\n  deploy:'));
-  assert.match(deploy, /github\.repository == 'riscv\/riscv-isa-explorer' &&/, 'a fork would publish');
+  assert.match(
+    deploy,
+    /github\.repository == 'riscv\/riscv-isa-explorer' &&/,
+    'a fork would publish',
+  );
+});
+
+test('the weekly UDB sync reads the UDB fork, and pins what it read', () => {
+  // From official UDB it would delete every extension that only the fork has.
+  const sync = fs.readFileSync(
+    path.join(root, '.github', 'workflows', 'sync-udb-extensions.yml'),
+    'utf8',
+  );
+  assert.match(sync, /integration\/pin-udb\.sh \.\.\/riscv-unified-db/);
+  assert.match(sync, /integration\/run-syncs\.sh \. \.\.\/riscv-unified-db/);
+  assert.doesNotMatch(sync, /git clone.*github\.com\/riscv\/riscv-unified-db/);
+  assert.match(sync, /SYNCED=".*integration\/versions\.env"/, 'the new pins are not in the PR');
 });

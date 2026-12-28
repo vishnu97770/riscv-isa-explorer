@@ -25,6 +25,11 @@ pinned commit:
   green here does not mean that official UDB accepts this fork. It also runs the tests
   that need the exact official commit, which skip in `ci.yml`.
 
+The weekly `sync-udb-extensions.yml` reads the newest `main` of the UDB fork, not official UDB,
+which would delete the four extensions. `pin-udb.sh` writes the commits it read to `versions.env`,
+and `run-syncs.sh` runs the five syncs. Its pull request does not update the results in `expected/`:
+record them again with a full run.
+
 Two more differences from upstream: `modern-march` runs on Linux, because this fork gets no
 macOS runner, and `deploy` runs only in the official repository.
 
