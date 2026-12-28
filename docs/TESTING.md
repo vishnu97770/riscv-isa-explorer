@@ -48,6 +48,7 @@ a row here and a test behind it.
 | Deciding which UDB extensions the catalogue lacks may be imported | `scripts/udb-discovery.cjs`, `scripts/udb-discovery-scope.json` | `udb-discovery` |
 | Opcodes drift report | `scripts/check-opcodes-drift.mjs` | `opcodes-drift` |
 | Releasing issue assignments with no activity for 30 days (daily, `release-stale-claims.yml`) | `scripts/release-stale-claims.mjs` | `release-stale-claims` |
+| Labelling pull requests with unsigned commits and explaining how to sign (`unsigned-commits.yml`) | `scripts/unsigned-commits.mjs` | `unsigned-commits` |
 | The fast test run (`npm run test:fast`, every test that needs no build) | `scripts/test-fast.mjs` | `test-fast` |
 | Documentation links | `scripts/map-doc-links.mjs` | `doc-links` |
 | Every outbound link (collected from the data and the source; checked weekly by `check-outbound-links.yml`) | `scripts/check-outbound-links.mjs` | `outbound-links` |
