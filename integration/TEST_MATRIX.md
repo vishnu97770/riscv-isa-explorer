@@ -64,9 +64,9 @@ Numbers are Explorer tests, listed below. Names in code are UDB test files.
 - **Bit 53 of `mstateen0`,** which ACLIC v0.21 defines for Smstateen. UDB does not have it.
 - **Real hardware, QEMU, Spike and Sail.** Nothing here runs on them.
 - **Real browsers.** The page tests use jsdom, which has no layout.
-- **Test 16 in normal CI.** It skips unless `UDB_DIR` is a UDB checkout with these extensions.
-- **`samples.json` with the newest data, automatically.** `versions.env` pins older commits of both
-  repositories. Run by hand with this data, all 10 samples got the verdict they must have.
+- **Test 16 in `ci.yml`.** It needs a UDB with these extensions, so it runs only in
+  `experimental-extensions.yml`, which uses the UDB fork.
+- **The hart tests in CI.** They need a C++ toolchain and are run by hand in the UDB fork.
 
 ## Our reading, not the specification's words
 

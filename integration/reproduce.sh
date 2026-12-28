@@ -4,8 +4,10 @@
 #   integration/reproduce.sh official|experimental|cross|all [work dir]
 #
 #   official      official UDB, official Explorer
-#   experimental  official UDB + patches/, the fork's Explorer
-#   cross         official UDB, the fork's Explorer: shows what the fork needs
+#   experimental  the UDB fork, this Explorer
+#   cross         official UDB, this Explorer: shows what this fork needs
+#
+# "This Explorer" is the commit checked out here. Uncommitted changes are not tested.
 #
 # Needs bash, git, curl and mise. Everything else, tools and caches included, is
 # downloaded into the work dir (default: a new temporary directory), which is kept.
@@ -23,7 +25,7 @@ case "${1:-}" in
   official | experimental | cross) tracks=("$1") ;;
   all) tracks=(official experimental cross) ;;
   *)
-    sed -n '2,16s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+    sed -n '2,18s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
     exit 2
     ;;
 esac
@@ -71,26 +73,20 @@ checkout() { # <repo> <commit> <dir>
     [ "$(git -C "$3" rev-parse HEAD)" = "$2" ]
 }
 
-apply_patches() { # <patch...>
-  GIT_COMMITTER_NAME=integration GIT_COMMITTER_EMAIL=integration@localhost \
-    GIT_COMMITTER_DATE='2026-12-27T00:00:00Z' git -C "$udb" am -q "$@"
-}
-patched_as_recorded() {
-  apply_patches "$here"/patches/*.patch && git -C "$udb" log --format='%H %an: %s' -4 &&
-    [ "$(git -C "$udb" rev-parse HEAD)" = "$UDB_EXPERIMENTAL_COMMIT" ]
-}
+fork_name() { sed -E 's#^https://github.com/(.*)\.git$#\1#' <<<"$UDB_FORK_REPO"; }
 
 in_udb() { (cd "$udb" && mise exec -- "$@"); }
 in_explorer() { (cd "$explorer" && mise exec "node@$EXPLORER_NODE" -- "$@"); }
 
 # Without Smsd, UDB must refuse to load Smsdia and Smgeien, and for that reason.
 missing_smsd_is_refused() {
-  apply_patches "$here"/patches/000[2-4]-*.patch || return 1
-  local output
-  output=$(in_udb uv run riscv-udb validate idl -c _ 2>&1) && return 1
+  local file=$udb/spec/std/isa/ext/Smsd.yaml output status
+  rm "$file" || return 1
+  output=$(in_udb uv run riscv-udb validate idl -c _ 2>&1)
+  status=$?
+  git -C "$udb" checkout -q -- "$file"
   echo "$output"
-  git -C "$udb" reset -q --hard "$UDB_COMMIT"
-  grep -q "no version catalog for extension 'Smsd'" <<<"$output"
+  [ $status -ne 0 ] && grep -q "no version catalog for extension 'Smsd'" <<<"$output"
 }
 
 udb_checks() {
@@ -107,15 +103,25 @@ udb_checks() {
 }
 
 # Run the Explorer's five UDB syncs and require the committed files back. The
-# fork records the official commit, so the patched commit id is put back first.
+# other four syncs record the commit of the checkout, and the fork's data files
+# name the official one, so it is put back first.
 syncs_reproduce() {
-  local sync
-  in_explorer node scripts/sync_udb_extensions.cjs "$udb" --revision="$UDB_COMMIT" || return 1
+  local sync file fork=()
+  if [ "$track" = experimental ]; then
+    fork=("--fork=$(fork_name)@$UDB_FORK_COMMIT")
+    # To tell which CSR files are the fork's, the sync needs the official ones.
+    git -C "$udb" fetch -q --depth 1 "$UDB_REPO" "$UDB_COMMIT" || return 1
+  fi
+  in_explorer node scripts/sync_udb_extensions.cjs "$udb" --revision="$UDB_COMMIT" \
+    "${fork[@]}" || return 1
   in_explorer node scripts/seed-dependency-graph.mjs --udb "$udb" || return 1
   for sync in sync_udb_params sync_instruction_metadata sync-profile-optional; do
     in_explorer node "scripts/$sync.mjs" "$udb" || return 1
   done
-  sed -i.bak "s/$(git -C "$udb" rev-parse HEAD)/$UDB_COMMIT/g" "$explorer"/src/*.json
+  for file in "$explorer"/src/*.json; do
+    [ "$(basename "$file")" = riscv_extensions.json ] ||
+      sed -i.bak "s/$(git -C "$udb" rev-parse HEAD)/$UDB_COMMIT/g" "$file"
+  done
   rm -f "$explorer"/src/*.json.bak
   git -C "$explorer" --no-pager diff --exit-code --stat
   local status=$?
@@ -139,7 +145,8 @@ as_expected() { # <name> <file>
 # What `npm test` runs, with a machine-readable report. The failing and skipped
 # tests are compared by name, so a new skip is noticed like a new failure.
 explorer_tests() {
-  (cd "$explorer" && UDB_DIR=$udb UDB_PYTHON=$udb/.venv/bin/python \
+  # The page tests keep every page open, and can need more memory than Node's default.
+  (cd "$explorer" && NODE_OPTIONS=--max-old-space-size=4096 UDB_DIR=$udb UDB_PYTHON=$udb/.venv/bin/python \
     mise exec "node@$EXPLORER_NODE" -- node --test --test-reporter=tap tests/*.test.mjs) \
     >"$out/tests.tap"
   grep -E '^# (tests|pass|fail|skipped) ' "$out/tests.tap" || return 1
@@ -183,36 +190,10 @@ export_matrix() {
   as_expected export.md "$out/export.md"
 }
 
-# samples.json through UDB's own command, each with the verdict it must have.
-sample() { # <config> <expected verdict>
-  local output status
-  output=$(in_udb uv run riscv-udb validate cfg -c "$1" 2>&1)
-  status=$?
-  echo "== $(basename "$1" .yaml): expected $2, exit $status"
-  echo "$output"
-  if [ "$track" = cross ]; then
-    [ $status -ne 0 ] && grep -q 'Extension .* does not exist' <<<"$output"
-  elif [ "$2" = valid ]; then
-    [ $status -eq 0 ]
-  else
-    [ $status -ne 0 ] && grep -q "Parameter \`$2\` requires" <<<"$output"
-  fi
-}
 samples() {
-  local name expect started=0
-  rm -rf "$out/samples"
-  in_explorer node "$here/export-samples.mjs" "$explorer" "$out/samples" || return 1
-  while IFS=$'\t' read -r name expect; do
-    { sample "$out/samples/$name.yaml" "$expect" || echo "WRONG VERDICT"; } \
-      >"$out/samples/$name.log" &
-    started=$((started + 1))
-    [ $((started % jobs)) -ne 0 ] || wait
-  done < <(in_explorer node -e '
-    const samples = require(process.argv[1]);
-    for (const n in samples) console.log(n + "\t" + samples[n].expect);' "$here/samples.json")
-  wait
-  cat "$out"/samples/*.log
-  [ "$started" -gt 0 ] && ! grep -q '^WRONG VERDICT' "$out"/samples/*.log
+  local mode=()
+  [ "$track" = cross ] && mode=(unknown)
+  in_explorer env JOBS="$jobs" "$here/check-samples.sh" "$explorer" "$udb" "$out/samples" "${mode[@]}"
 }
 
 run_track() {
@@ -221,11 +202,14 @@ run_track() {
   logs=$dir/logs out=$dir/out udb=$dir/riscv-unified-db explorer=$dir/riscv-isa-explorer
   mkdir -p "$logs" "$out"
 
-  local repo=$EXPLORER_FORK_REPO commit=$EXPLORER_FORK_COMMIT
+  local repo commit udb_repo=$UDB_REPO udb_commit=$UDB_COMMIT
   if [ "$track" = official ]; then
     repo=$EXPLORER_OFFICIAL_REPO commit=$EXPLORER_OFFICIAL_COMMIT
+  else
+    repo=$(git -C "$here" rev-parse --show-toplevel) commit=$(git -C "$here" rev-parse HEAD)
   fi
-  step fetch-udb checkout "$UDB_REPO" "$UDB_COMMIT" "$udb" || return
+  [ "$track" = experimental ] && udb_repo=$UDB_FORK_REPO udb_commit=$UDB_FORK_COMMIT
+  step fetch-udb checkout "$udb_repo" "$udb_commit" "$udb" || return
   step fetch-explorer checkout "$repo" "$commit" "$explorer" || return
   # The Explorer's tests look for it beside the Explorer.
   step fetch-manual checkout "$MANUAL_REPO" "$MANUAL_COMMIT" "$dir/riscv-isa-manual" || return
@@ -234,7 +218,7 @@ run_track() {
 
   if [ "$track" = experimental ]; then
     step missing-smsd-is-refused missing_smsd_is_refused
-    step apply-patches patched_as_recorded || return
+    step udb-extension-tests in_udb uv run pytest -q tests/python/architecture/test_sm{sdia,geien,ijt}.py
   fi
   # cross has the same UDB as official, so its checks would only repeat.
   [ "$track" = cross ] || udb_checks

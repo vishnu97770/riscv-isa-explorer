@@ -1,0 +1,72 @@
+name: Experimental extensions
+
+# ci.yml tests against official riscv-unified-db (UDB), which does not have Smsd,
+# Smsdia, Smgeien and Smijt. This runs the same tests, and those that skip there,
+# against the UDB fork that does, at the commit integration/versions.env pins.
+# It is not an upstream result: see integration/README.md. What each test covers
+# is in integration/TEST_MATRIX.md.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  explorer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # The official commit too: the sync compares CSR files with it to decide
+      # which repository each source link names (docs/udb-source-links.md).
+      - name: Check out the pinned riscv-unified-db fork
+        run: |
+          . integration/versions.env
+          git init -q ../udb-fork
+          git -C ../udb-fork fetch -q --depth 1 "$UDB_REPO" "$UDB_COMMIT"
+          git -C ../udb-fork fetch -q --depth 1 "$UDB_FORK_REPO" "$UDB_FORK_COMMIT"
+          git -C ../udb-fork checkout -q -B main FETCH_HEAD
+          echo "$UDB_FORK_REPO at $(git -C ../udb-fork rev-parse HEAD)"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          cache-dependency-glob: integration/versions.env
+      - name: Install udb
+        run: uv sync --project ../udb-fork --no-dev --frozen
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Tests
+        env:
+          UDB_DIR: ${{ github.workspace }}/../udb-fork
+          UDB_PYTHON: ${{ github.workspace }}/../udb-fork/.venv/bin/python
+        run: npm test
+      - name: Exported configurations through UDB's own validator
+        run: integration/check-samples.sh . ../udb-fork "$RUNNER_TEMP/samples"
+
+  udb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out the pinned riscv-unified-db fork
+        run: |
+          . integration/versions.env
+          git init -q ../udb-fork
+          git -C ../udb-fork fetch -q --depth 1 "$UDB_FORK_REPO" "$UDB_FORK_COMMIT"
+          git -C ../udb-fork checkout -q -B main FETCH_HEAD
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          cache-dependency-glob: integration/versions.env
+      - name: Specification tests of the three extensions
+        working-directory: ../udb-fork
+        run: uv run --frozen pytest -q tests/python/architecture/test_sm{sdia,geien,ijt}.py

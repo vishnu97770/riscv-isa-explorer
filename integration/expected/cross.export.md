@@ -1,6 +1,6 @@
 ## UDB export check
 
-444 configurations: 184 valid as filled; 72 new structural failure(s), 12 accepted in the baseline, 321 value failure(s) from the filled values (not checked).
+444 configurations: 184 valid as filled; 78 new structural failure(s), 12 accepted in the baseline, 321 value failure(s) from the filled values (not checked).
 
 ### New structural failures
 
@@ -23,10 +23,12 @@
 | rv32i-Smgeien | Smsd is not a known extension |
 | rv32i-Smgeien | Smsdia is not a known extension |
 | rv32i-Smgeien | Parameter has no definition: 'MGEILEN' |
+| rv32i-Smgeien | Parameter has no definition: 'NUM_SUPERVISOR_INTERRUPT_DOMAINS' |
 | rv32i-Smgeien-high | Smgeien is not a known extension |
 | rv32i-Smgeien-high | Smsd is not a known extension |
 | rv32i-Smgeien-high | Smsdia is not a known extension |
 | rv32i-Smgeien-high | Parameter has no definition: 'MGEILEN' |
+| rv32i-Smgeien-high | Parameter has no definition: 'NUM_SUPERVISOR_INTERRUPT_DOMAINS' |
 | rv32i-Smgeien-high | Parameter value violates the schema: 'MTVEC_MODES' = '(0, 1, 3)' |
 | rv32i-Smijt | Smijt is not a known extension |
 | rv32i-Smijt | Parameter has no definition: 'MIJT_BASE_ALIGNMENT' |
@@ -38,6 +40,7 @@
 | rv32i-Smsd | Smsd is not a known extension |
 | rv32i-Smsdia | Smsd is not a known extension |
 | rv32i-Smsdia | Smsdia is not a known extension |
+| rv32i-Smsdia | Parameter has no definition: 'NUM_SUPERVISOR_INTERRUPT_DOMAINS' |
 | rv32i-Smstateen-high | Parameter value violates the schema: 'MTVEC_MODES' = '(0, 1, 3)' |
 | rv32i-Ssaia-high | Parameter value violates the schema: 'MTVEC_MODES' = '(0, 1, 3)' |
 | rv32i-Sscsrind-high | Parameter value violates the schema: 'MTVEC_MODES' = '(0, 1, 3)' |
@@ -55,10 +58,12 @@
 | rv64i-Smgeien | Smsd is not a known extension |
 | rv64i-Smgeien | Smsdia is not a known extension |
 | rv64i-Smgeien | Parameter has no definition: 'MGEILEN' |
+| rv64i-Smgeien | Parameter has no definition: 'NUM_SUPERVISOR_INTERRUPT_DOMAINS' |
 | rv64i-Smgeien-high | Smgeien is not a known extension |
 | rv64i-Smgeien-high | Smsd is not a known extension |
 | rv64i-Smgeien-high | Smsdia is not a known extension |
 | rv64i-Smgeien-high | Parameter has no definition: 'MGEILEN' |
+| rv64i-Smgeien-high | Parameter has no definition: 'NUM_SUPERVISOR_INTERRUPT_DOMAINS' |
 | rv64i-Smgeien-high | Parameter value violates the schema: 'MTVEC_MODES' = '(0, 1, 3)' |
 | rv64i-Smijt | Smijt is not a known extension |
 | rv64i-Smijt | Parameter has no definition: 'MIJT_BASE_ALIGNMENT' |
@@ -70,6 +75,7 @@
 | rv64i-Smsd | Smsd is not a known extension |
 | rv64i-Smsdia | Smsd is not a known extension |
 | rv64i-Smsdia | Smsdia is not a known extension |
+| rv64i-Smsdia | Parameter has no definition: 'NUM_SUPERVISOR_INTERRUPT_DOMAINS' |
 | rv64i-Smstateen-high | Parameter value violates the schema: 'MTVEC_MODES' = '(0, 1, 3)' |
 | rv64i-Ssaia-high | Parameter value violates the schema: 'MTVEC_MODES' = '(0, 1, 3)' |
 | rv64i-Sscsrind-high | Parameter value violates the schema: 'MTVEC_MODES' = '(0, 1, 3)' |

@@ -72,7 +72,12 @@ test('every UDB-derived file points at the same upstream commit', () => {
     }
   }
   assert.deepEqual([...official], [pin], 'official CSR source links in riscv_extensions.json');
-  assert.ok(forks.size <= 1, `CSR source links use more than one fork commit: ${[...forks]}`);
+  // CI's experimental job tests against this fork commit (integration/README.md).
+  const pins = fs.readFileSync(path.join(root, 'integration', 'versions.env'), 'utf8');
+  const pinned = (name) => pins.match(new RegExp(`^${name}=(.+)$`, 'm'))[1];
+  const fork = pinned('UDB_FORK_REPO').match(/github\.com\/(.+)\.git$/)[1];
+  assert.deepEqual([...forks], [`${fork}@${pinned('UDB_FORK_COMMIT')}`], 'fork CSR source links');
+  assert.equal(pinned('UDB_COMMIT'), pin, 'integration/versions.env UDB_COMMIT');
 });
 
 test('the UDB-derived files regenerate byte for byte from the pinned commit', (t) => {
