@@ -102,6 +102,30 @@ test('Smsdia takes 1 to 64 supervisor interrupt domains', () => {
   for (const count of [0, 65]) assert.ok(checkSchema(count, domains.schema).length, `${count}`);
 });
 
+test('MGEILEN fits GIF and is the largest GEILEN of the supervisor interrupt domains', () => {
+  const legal = (MXLEN, MGEILEN, geilen = MGEILEN, domains = 4) =>
+    checkSchema(MGEILEN, P.MGEILEN.schema).length === 0 &&
+    checkRequirements(
+      P.MGEILEN,
+      ctx(['Smgeien', 'Smsdia', 'Smaia', 'H'], {
+        MXLEN,
+        MGEILEN,
+        NUM_EXTERNAL_GUEST_INTERRUPTS: geilen,
+        NUM_SUPERVISOR_INTERRUPT_DOMAINS: domains,
+      }),
+    ).holds;
+  for (const value of [0, 1, 31]) assert.equal(legal(32, value), true, `RV32: ${value}`);
+  for (const value of [0, 1, 31, 63]) assert.equal(legal(64, value), true, `RV64: ${value}`);
+  for (const value of [32, 63, 64]) assert.equal(legal(32, value, 1), false, `RV32: ${value}`);
+  assert.equal(legal(64, 64, 1), false);
+  for (const xlen of [32, 64]) {
+    assert.equal(legal(xlen, 0, 5), false, 'below the GEILEN of a domain');
+    assert.equal(legal(xlen, 31, 5), true, 'another domain can have more');
+    assert.equal(legal(xlen, 31, 5, 1), false, 'the only domain has 5');
+    assert.equal(legal(xlen, 5, 5, 1), true);
+  }
+});
+
 // ---------------------------------------------------------------------------
 // paramModel.js: checkSchema
 // ---------------------------------------------------------------------------
