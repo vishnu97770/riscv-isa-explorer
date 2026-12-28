@@ -15,6 +15,8 @@ someone silently. Each release below records its catalogue size.
 
 ### Added
 
+- **`MGEILEN` is checked against `NUM_EXTERNAL_GUEST_INTERRUPTS`**, with UDB's new
+  rule: never below it, and equal to it when there is one supervisor interrupt domain.
 - **Smsdia shows its CSRs and interrupt**: `msideip`, `msideie` and their RV32 high
   halves, the MSDEI bit (14) in `mip`, `mie`, `sip`, `sie` and `mideleg`, and the
   `NUM_SUPERVISOR_INTERRUPT_DOMAINS` parameter, all from UDB. `MIDELEG_DELEGATABLE`
