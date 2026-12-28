@@ -7,6 +7,9 @@
 //
 // Usage:
 //   node scripts/sync_udb_extensions.cjs [path-to-udb] [--dry-run]
+//     [--revision=<official commit>] [--fork=<owner>/<repo>@<commit>]
+//
+// The last two decide where CSR source links point; see docs/udb-source-links.md.
 //
 // If no UDB path is given, defaults to ../riscv-unified-db relative to the
 // workspace root.
@@ -22,13 +25,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 // Real YAML parser (the `yaml` package). Used everywhere a CSR's nested
 // structure matters — the minimal parser below cannot see into `fields:`.
 // Required at the top so pass 1 (findCsrs) can use it too; `const` is not
 // hoisted, so a later require would be in the TDZ when pass 1 runs.
 const YAML = require('yaml');
 const { manualVersions, pickVersion, reconcileStatus } = require('./udb-status.cjs');
+const { sourceLinks } = require('./udb-source-links.cjs');
 const { planDiscovery, uncataloguedFiles } = require('./udb-discovery.cjs');
 const { EXTENSION_ALIASES, UPSTREAM_PHANTOM_EXTENSIONS } = require('./check-udb-completeness.mjs');
 
@@ -37,23 +40,11 @@ const catalogPath = path.join(workspaceRoot, 'src', 'riscv_extensions.json');
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const revisionArg = args.find((a) => a.startsWith('--revision='))?.slice(11);
+const forkArg = args.find((a) => a.startsWith('--fork='))?.slice(7);
 const udbArg = args.find((a) => !a.startsWith('--'));
 const udbRoot = udbArg
   ? path.resolve(udbArg)
   : path.resolve(workspaceRoot, '..', 'riscv-unified-db');
-let udbCommit = '';
-if (revisionArg) {
-  udbCommit = revisionArg;
-} else {
-  try {
-    udbCommit = execFileSync('git', ['-C', udbRoot, 'rev-parse', 'HEAD'], {
-      encoding: 'utf8',
-    }).trim();
-  } catch {
-    // Tests and temporary source fixtures may not have a Git checkout.
-  }
-}
-
 const UDB_EXT_DIR = path.join(udbRoot, 'spec', 'std', 'isa', 'ext');
 const UDB_CSR_DIR = path.join(udbRoot, 'spec', 'std', 'isa', 'csr');
 
@@ -736,7 +727,23 @@ const csrFieldsByName = {};
 const csrAddressesByName = {};
 const csrLengthsByName = {};
 const csrSourcesByName = {};
-for (const filepath of walkCsrFiles(UDB_CSR_DIR)) {
+const csrFiles = walkCsrFiles(UDB_CSR_DIR);
+const relativeToUdb = (file) => path.relative(udbRoot, file).split(path.sep).join('/');
+let csrLinks;
+try {
+  const { links, warnings } = sourceLinks({
+    root: udbRoot,
+    files: csrFiles.map(relativeToUdb),
+    revision: revisionArg,
+    fork: forkArg,
+  });
+  csrLinks = links;
+  for (const warning of warnings) console.warn('  warning: ' + warning);
+} catch (err) {
+  console.error('ERROR: ' + err.message + '\nAborting without writing.');
+  process.exit(1);
+}
+for (const filepath of csrFiles) {
   let doc;
   try {
     doc = YAML.parse(fs.readFileSync(filepath, 'utf8'));
@@ -750,13 +757,7 @@ for (const filepath of walkCsrFiles(UDB_CSR_DIR)) {
   const entry = buildCsrEntry(doc);
   csrAddressesByName[doc.name] = entry.address;
   csrLengthsByName[doc.name] = entry.length;
-  if (udbCommit) {
-    csrSourcesByName[doc.name] =
-      'https://github.com/riscv/riscv-unified-db/blob/' +
-      udbCommit +
-      '/' +
-      path.relative(udbRoot, filepath).split(path.sep).join('/');
-  }
+  csrSourcesByName[doc.name] = csrLinks.get(relativeToUdb(filepath));
   if (entry.fields) csrFieldsByName[doc.name] = entry.fields;
   for (const owner of csrOwners(doc.definedBy)) {
     const id = CSR_EXT_REMAP[owner] || owner;
@@ -807,6 +808,7 @@ let fieldsCorrected = 0; // CSRs whose existing map diverged from UDB and was re
 let addressesCorrected = 0;
 let lengthsCorrected = 0;
 let sourcesAttached = 0;
+let sourcesRemoved = 0;
 const csrsWithoutFields = [];
 for (const [id, loc] of entryIndex) {
   const entry = loc.entries[loc.index];
@@ -829,6 +831,10 @@ for (const [id, loc] of entryIndex) {
     if (source && csrEntry.source !== source) {
       csrEntry.source = source;
       sourcesAttached++;
+    } else if (source === null && csrEntry.source) {
+      // The data now comes from a file no known commit has: no link beats a wrong one.
+      delete csrEntry.source;
+      sourcesRemoved++;
     }
     const fields = csrFieldsByName[csrName];
     if (!fields) {
@@ -852,7 +858,8 @@ if (
   fieldsCorrected > 0 ||
   addressesCorrected > 0 ||
   lengthsCorrected > 0 ||
-  sourcesAttached > 0
+  sourcesAttached > 0 ||
+  sourcesRemoved > 0
 )
   updated++;
 
@@ -866,6 +873,7 @@ console.log(
 console.log('CSR address pass: ' + addressesCorrected + ' address(es) normalized to hexadecimal');
 console.log('CSR length pass: ' + lengthsCorrected + ' XLEN-dependent CSR(s) updated to MXLEN');
 console.log('CSR provenance pass: ' + sourcesAttached + ' source link(s) pinned to UDB');
+if (sourcesRemoved) console.log('  ' + sourcesRemoved + ' source link(s) removed');
 if (csrsWithoutFields.length) {
   console.log('  no UDB fields found for: ' + csrsWithoutFields.join(', '));
 }

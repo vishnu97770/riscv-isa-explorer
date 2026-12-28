@@ -64,6 +64,10 @@ someone silently. Each release below records its catalogue size.
 
 ### Fixed
 
+- **CSR source links open the file the data came from.** Links for data synced from a
+  fork named the official repository, at a commit without that file or with another
+  version of it. The UDB sync now compares file contents before it writes a link, and
+  takes `--fork=<owner>/<repo>@<commit>`. 16 links changed. See `docs/udb-source-links.md`.
 - **Zcd, Zcf, Zcb and Zicfiss compressed instructions show their standard
   equivalent** (#768). `C.FLD`, `C.FLW`, `C.LBU`, `C.SSPUSH` and eleven more
   had no Compressed Mapping, and `FLD`, `LBU` and the others listed no
