@@ -228,6 +228,36 @@ function catalogCsr(name) {
   return null;
 }
 
+// Supervisor Domains v0.9, smsdia.adoc: the CSR numbers, and "This interrupt is
+// assigned to bit 14 in the `mip`, `mie`, `sip`, and `sie` registers."
+test('Smsdia has its four CSRs, and MSDEI is bit 14 of the interrupt CSRs', () => {
+  const smsdia = Object.values(catalog)
+    .flat()
+    .find((ext) => ext.id === 'Smsdia');
+  const seen = Object.entries(smsdia.csrs ?? {}).map(([name, csr]) => {
+    const [[field, { bits, type }]] = Object.entries(csr.fields);
+    return [name, csr.address, csr.length, csr.priv_mode, field, bits, type];
+  });
+  assert.deepEqual(seen.sort(), [
+    ['msideie', '0x74f', 64, 'M', 'ENABLE', '63-0', 'RW-R'],
+    ['msideieh', '0x75f', 32, 'M', 'ENABLE', '31-0', 'RW-R'],
+    ['msideip', '0xf4f', 64, 'M', 'PENDING', '63-0', 'RO-H'],
+    ['msideiph', '0xf5f', 32, 'M', 'PENDING', '31-0', 'RO-H'],
+  ]);
+
+  const fields = { mip: 'MSDEIP', mie: 'MSDEIE', sip: 'MSDEIP', sie: 'MSDEIE', mideleg: 'MSDEI' };
+  const found = new Set();
+  for (const [extId, csrs] of allCsrs()) {
+    for (const [name, field] of Object.entries(fields)) {
+      if (!csrs[name]) continue;
+      found.add(name);
+      assert.equal(csrs[name].fields[field]?.bits, '14', `${extId}/${name}.${field}`);
+      assert.deepEqual(csrs[name].fields[field].defined_by, { extension: { name: 'Smsdia' } });
+    }
+  }
+  assert.deepEqual([...found].sort(), Object.keys(fields).sort());
+});
+
 const NAMED_CSRS = ['misa', 'mstatus', 'satp', 'vtype', 'hstatus', 'fcsr', 'jvt'];
 
 test('named CSRs match UDB field-for-field: bits, dynamic marker, verbatim value, order', (t) => {

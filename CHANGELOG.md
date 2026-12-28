@@ -15,6 +15,10 @@ someone silently. Each release below records its catalogue size.
 
 ### Added
 
+- **Smsdia shows its CSRs and interrupt**: `msideip`, `msideie` and their RV32 high
+  halves, the MSDEI bit (14) in `mip`, `mie`, `sip`, `sie` and `mideleg`, and the
+  `NUM_SUPERVISOR_INTERRUPT_DOMAINS` parameter, all from UDB. `MIDELEG_DELEGATABLE`
+  now allows bit 14 when Smsdia is selected.
 - **The UDB sync can add extensions the catalogue lacks**, once they are approved in
   `scripts/udb-discovery-scope.json`. The list is empty, so no entry changes. See
   `docs/udb-discovery.md`.
