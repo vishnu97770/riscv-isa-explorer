@@ -16,10 +16,12 @@
  * page render and did anything throw", which is exactly the class of failure
  * that slipped through.
  */
-import { test as nodeTest, before, after } from 'node:test';
+import { test as nodeTest, before, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import v8 from 'node:v8';
+import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
 import { fileURLToPath } from 'node:url';
@@ -207,11 +209,17 @@ async function mountAt(url, { storage = {}, compact = false } = {}) {
  * Each mount leaves a live jsdom window behind, and anything the app scheduled
  * inside it keeps running. A component that polls on an interval therefore
  * holds the event loop open and this file hangs instead of finishing. Close
- * them once the suite is done so a timer cannot outlive the test that made it.
+ * them after each test so a timer cannot outlive the test that made it.
+ *
+ * Then collect them: Node's own collections leave closed pages in memory, and
+ * over this whole file they add up to more than its default heap.
  */
+v8.setFlagsFromString('--expose-gc');
+const collectGarbage = vm.runInNewContext('gc');
 const mounted = [];
-after(() => {
-  for (const win of mounted) win.window.close();
+afterEach(() => {
+  for (const win of mounted.splice(0)) win.window.close();
+  collectGarbage();
 });
 
 const compareDialog = (d) =>
