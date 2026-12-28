@@ -16,6 +16,8 @@
  *    rows of 32 bits, high row first, the way the ISA manual draws mstatus.
  */
 
+import { definedByXlen } from './instructionMetadata.js';
+
 export const ROW_BITS = 32;
 
 /** The register's width in bits for the chosen XLEN. */
@@ -26,6 +28,7 @@ export function csrWidth(csr, xlen) {
 
 /** Whether the RV32/RV64 choice changes anything for this register. */
 export function csrDependsOnXlen(csr) {
+  if (definedByXlen(csr?.defined_by)) return false; // It exists at one XLEN only.
   if (csrWidth(csr, 32) !== csrWidth(csr, 64)) return true;
   return Object.values(csr?.fields || {}).some(
     (field) => field.bits && typeof field.bits === 'object',

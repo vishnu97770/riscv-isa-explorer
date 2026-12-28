@@ -283,6 +283,47 @@ test('a CSR expands to a full-width dialog and Escape closes it', async () => {
   noErrors(errors);
 });
 
+test('an RV32-only CSR says so, also when RV64 was chosen on another register', async () => {
+  const { document, errors } = await mount('https://example.test/?ext=Sm');
+  const panel = document.querySelector('#detail-panel');
+  const open = async (chip, name) => {
+    (await waitFor(() => button(panel, chip) || byLabel(panel, chip))).click();
+    return waitFor(() => byLabel(panel, `${name} CSR details`));
+  };
+  const only = (details) => details.querySelector('.riscv-csr-only')?.textContent;
+  const mstatus = await open('MSTATUS', 'mstatus');
+  button(mstatus, 'RV64').click();
+  assert.equal(only(mstatus), undefined, 'mstatus is on both');
+  const mcycleh = await open('MCYCLEH', 'mcycleh');
+  assert.equal(only(mcycleh), 'RV32 only');
+  assert.equal(button(mcycleh, 'RV64'), undefined);
+  // pmpcfg1 is MXLEN wide, so only its condition keeps it from a 64-bit drawing.
+  [...panel.querySelectorAll('button')].find((b) => /^PMPCFG/.test(b.textContent)).click();
+  const pmpcfg1 = await open('PMPCFG1', 'pmpcfg1');
+  assert.equal(only(pmpcfg1), 'RV32 only');
+  assert.match(pmpcfg1.textContent, /MXLEN \(32 bits\)/);
+  assert.equal(pmpcfg1.querySelectorAll('.riscv-csr-row').length, 1);
+  noErrors(errors);
+});
+
+test('msideiph and msideieh are shown as RV32 only, msideip and msideie are not', async () => {
+  const { document, errors } = await mount('https://example.test/?ext=Smsdia');
+  const panel = document.querySelector('#detail-panel');
+  for (const [name, rows, label] of [
+    ['msideip', 2, undefined],
+    ['msideie', 2, undefined],
+    ['msideiph', 1, 'RV32 only'],
+    ['msideieh', 1, 'RV32 only'],
+  ]) {
+    (await waitFor(() => button(panel, name.toUpperCase()))).click();
+    const details = await waitFor(() => byLabel(panel, `${name} CSR details`));
+    assert.equal(details.querySelector('.riscv-csr-only')?.textContent, label, name);
+    assert.equal(details.querySelectorAll('.riscv-csr-row').length, rows, name);
+    assert.equal(button(details, 'RV64'), undefined, name);
+  }
+  noErrors(errors);
+});
+
 test('the Evolution dialog draws the ratification chart and the toolchain timeline', async () => {
   const { document, errors } = await mount('https://example.test/');
   button(document, 'Evolution').click();

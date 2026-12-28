@@ -260,6 +260,18 @@ function fieldsMapsEqual(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+// The register's own condition, when it says more than which extensions have the
+// CSR: the catalogue already lists it under those. What is left is the XLEN
+// (pmpcfg1 is illegal on RV64) and parameters (NUM_PMP_ENTRIES), which a reader
+// cannot tell from the name or the width.
+function csrCondition(definedBy) {
+  const says = (node) =>
+    node !== null &&
+    typeof node === 'object' &&
+    ('xlen' in node || 'param' in node || Object.values(node).some(says));
+  return says(definedBy) ? definedBy : null;
+}
+
 function buildCsrEntry(csr) {
   // The four existing keys, unchanged. `fields` is appended last (and only when
   // present) so an additive backfill leaves these four byte-identical in the
@@ -270,6 +282,8 @@ function buildCsrEntry(csr) {
     length: normalizeCsrLength(csr.length),
     desc: csr.long_name || '',
   };
+  const condition = csrCondition(csr.definedBy);
+  if (condition) entry.defined_by = condition;
   const fields = buildCsrFields(csr.fields);
   if (fields) entry.fields = fields;
   return entry;
@@ -726,6 +740,7 @@ const csrIndex = new Map();
 const csrFieldsByName = {};
 const csrAddressesByName = {};
 const csrLengthsByName = {};
+const csrConditionsByName = {}; // null: UDB has the CSR, without such a condition
 const csrSourcesByName = {};
 const csrFiles = walkCsrFiles(UDB_CSR_DIR);
 const relativeToUdb = (file) => path.relative(udbRoot, file).split(path.sep).join('/');
@@ -757,6 +772,7 @@ for (const filepath of csrFiles) {
   const entry = buildCsrEntry(doc);
   csrAddressesByName[doc.name] = entry.address;
   csrLengthsByName[doc.name] = entry.length;
+  csrConditionsByName[doc.name] = entry.defined_by ?? null;
   csrSourcesByName[doc.name] = csrLinks.get(relativeToUdb(filepath));
   if (entry.fields) csrFieldsByName[doc.name] = entry.fields;
   for (const owner of csrOwners(doc.definedBy)) {
@@ -807,6 +823,7 @@ let fieldsBackfilled = 0; // CSRs that had no map and gained one
 let fieldsCorrected = 0; // CSRs whose existing map diverged from UDB and was rewritten
 let addressesCorrected = 0;
 let lengthsCorrected = 0;
+let conditionsChanged = 0;
 let sourcesAttached = 0;
 let sourcesRemoved = 0;
 const csrsWithoutFields = [];
@@ -826,6 +843,16 @@ for (const [id, loc] of entryIndex) {
     if (csrLengthsByName[csrName] === 'MXLEN' && Number(csrEntry.length) === 64) {
       csrEntry.length = 'MXLEN';
       lengthsCorrected++;
+    }
+    // A CSR UDB does not have (undefined) keeps what the catalogue says.
+    const condition = csrConditionsByName[csrName];
+    if (
+      condition !== undefined &&
+      JSON.stringify(csrEntry.defined_by ?? null) !== JSON.stringify(condition)
+    ) {
+      if (condition) csrEntry.defined_by = condition;
+      else delete csrEntry.defined_by;
+      conditionsChanged++;
     }
     const source = csrSourcesByName[csrName];
     if (source && csrEntry.source !== source) {
@@ -858,6 +885,7 @@ if (
   fieldsCorrected > 0 ||
   addressesCorrected > 0 ||
   lengthsCorrected > 0 ||
+  conditionsChanged > 0 ||
   sourcesAttached > 0 ||
   sourcesRemoved > 0
 )
@@ -872,6 +900,7 @@ console.log(
 );
 console.log('CSR address pass: ' + addressesCorrected + ' address(es) normalized to hexadecimal');
 console.log('CSR length pass: ' + lengthsCorrected + ' XLEN-dependent CSR(s) updated to MXLEN');
+console.log('CSR condition pass: ' + conditionsChanged + ' CSR condition(s) changed to match UDB');
 console.log('CSR provenance pass: ' + sourcesAttached + ' source link(s) pinned to UDB');
 if (sourcesRemoved) console.log('  ' + sourcesRemoved + ' source link(s) removed');
 if (csrsWithoutFields.length) {

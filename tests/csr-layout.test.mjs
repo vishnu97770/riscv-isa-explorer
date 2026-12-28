@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { definedByXlen } from '../src/instructionMetadata.js';
 import {
   accessInfo,
   conditionTerms,
@@ -124,6 +125,29 @@ test('conditions become short terms and drop the XLEN already chosen', () => {
   assert.deepEqual(conditionTerms({ param: { name: 'X_IMPLEMENTED', equal: true } }, 64), [
     'X_IMPLEMENTED',
   ]);
+});
+
+test('a CSR is tied to one XLEN by its UDB condition, not by its width', () => {
+  // Smsdia: Supervisor Domains v0.9, smsdia.adoc, has the two high halves only
+  // when MXLEN is 32. pmpcfg1 is illegal on RV64 (norm:pmp_cfg_rv64_illegal),
+  // though its length is MXLEN; fcsr is 32 bits wide and on both.
+  for (const [ext, name, length, only] of [
+    ['Smsdia', 'msideiph', '32', 32],
+    ['Smsdia', 'msideieh', '32', 32],
+    ['Sm', 'mcycleh', '32', 32],
+    ['Smdbltrp', 'mstatush', '32', 32],
+    ['Sm', 'pmpcfg1', 'MXLEN', 32],
+    ['Smsdia', 'msideip', '64', null],
+    ['Smsdia', 'msideie', '64', null],
+    ['Sm', 'pmpcfg0', 'MXLEN', null],
+    ['F', 'fcsr', '32', null],
+  ]) {
+    const csr = csrOf(ext, name);
+    assert.equal(String(csr.length), length, `${name} length`);
+    assert.equal(definedByXlen(csr.defined_by), only, name);
+  }
+  assert.equal(csrDependsOnXlen(csrOf('Sm', 'pmpcfg1')), false, 'no width choice for pmpcfg1');
+  assert.equal(csrDependsOnXlen(csrOf('Sm', 'pmpcfg0')), true);
 });
 
 test('numbered CSR families fold, in natural order, and RV32 high halves stay apart', () => {
