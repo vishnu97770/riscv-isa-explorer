@@ -167,3 +167,25 @@ test('instructionSynopsis keeps the lead paragraph as plain text', () => {
   // Admonitions are cut from the lead, and UDB's "Can causes" typo is fixed.
   assert.equal(instructionSynopsis('Can causes a trap. [NOTE] Details.'), 'Can cause a trap.');
 });
+
+test('CI tests this fork with its UDB fork, and still compares it with official UDB', () => {
+  // Merging upstream's workflows could undo any of these without a conflict.
+  const workflow = (name) =>
+    fs.readFileSync(path.join(root, '.github', 'workflows', name), 'utf8');
+  const ci = workflow('ci.yml');
+  const buildAndTest = ci.slice(ci.indexOf('\n  build-and-test:'), ci.indexOf('\n  modern-march:'));
+  for (const [name, text] of [
+    ['ci.yml', buildAndTest],
+    ['udb-validate.yml', workflow('udb-validate.yml')],
+  ]) {
+    assert.match(text, /\. integration\/versions\.env/, `${name} does not read the pins`);
+    assert.match(text, /UDB_FORK_COMMIT/, `${name} does not use the UDB fork`);
+    assert.doesNotMatch(text, /github\.com\/riscv\/riscv-unified-db/, `${name} names official UDB`);
+  }
+  assert.match(buildAndTest, /integration\/check-syncs\.sh/);
+  const official = workflow('experimental-extensions.yml');
+  assert.match(official, /checkout "\$UDB_REPO" "\$UDB_COMMIT"/);
+  assert.match(official, /diff -u integration\/expected\/cross\.tests\.txt/);
+  const deploy = ci.slice(ci.indexOf('\n  deploy:'));
+  assert.match(deploy, /github\.repository == 'riscv\/riscv-isa-explorer' &&/, 'a fork would publish');
+});

@@ -12,16 +12,25 @@ fork's Explorer fails; the `cross` track shows exactly how.
 
 ## In CI
 
-`.github/workflows/experimental-extensions.yml` runs on every pull request and on
-`main`, with the UDB fork at the pinned commit:
+Official UDB does not have the four extensions, so CI in this fork uses the UDB fork at the
+pinned commit:
 
-- `explorer`: the Explorer's full test suite, including the repeated-sync test that skips
-  in `ci.yml`, and `samples.json` through UDB's own validator.
-- `udb`: the fork's specification tests for Smsdia, Smgeien and Smijt.
+- `ci.yml`, `build-and-test`: the Explorer's full test suite, and the five UDB syncs, which
+  must give back the committed files.
+- `udb-validate.yml`: the export matrix.
+- `experimental-extensions.yml`, `udb`: the fork's specification tests for Smsdia, Smgeien
+  and Smijt, and `samples.json` through UDB's own validator.
+- `experimental-extensions.yml`, `official-udb`: the full suite against **official** UDB. It
+  passes when the failures and skips are exactly those in `expected/cross.tests.txt`, so
+  green here does not mean that official UDB accepts this fork. It also runs the tests
+  that need the exact official commit, which skip in `ci.yml`.
 
-It must pass. `ci.yml` still tests against official UDB, and fails on this fork for the
-reasons the `cross` track records. The CI run is a part of the full run below, not a
-replacement: it does not check UDB's data and IDL, the export matrix, or the baselines.
+Two more differences from upstream: `modern-march` runs on Linux, because this fork gets no
+macOS runner, and `deploy` runs only in the official repository.
+
+Pull requests before this change have a red `build-and-test` and `report`: both compared
+this fork with official UDB. CI is a part of the full run below, not a replacement: it does
+not check UDB's data and IDL, or the recorded export reports.
 
 ## Run it
 
@@ -135,9 +144,7 @@ none.
 What `cross` shows about this fork:
 
 - **Four tests fail**, because UDB does not define the CSRs and CSR fields of Smsdia,
-  Smgeien and Smijt, or the requirements of Smsd, Smsdia and Smgeien. One of them, "the
-  graph matches upstream", skips itself when UDB is not on a branch called `main`, which
-  is how `ci.yml` checks it out, so three fail there. The repeated-sync test skips.
+  Smgeien and Smijt, or the requirements of Smsd, Smsdia and Smgeien. The repeated-sync test skips.
 - **The effect is wider than four extensions.** The fork's `MTVEC_MODES` accepts mode
   3, which only Smijt defines. 38 configurations that turn every option on get it, 34
   of them without Smgeien or Smijt, and 8 are standard profiles. Official UDB rejects

@@ -74,10 +74,12 @@ The experimental extensions (Smsdia, Smgeien, Smijt) have their own list, by req
 | `npm test`, with riscv-unified-db at the pinned commit | yes | yes, when `../riscv-unified-db` or `UDB_DIR` is checked out (UDB checks skip otherwise) |
 | Generated `-march` strings against clang | yes | no |
 
-CI clones riscv-unified-db at the commit `src/isa-dependency-graph.json`
-records, and riscv-isa-manual at the commit `src/isa-manual-status.json`
-records, so those checks run against exactly the upstream the data came from,
-and a clone fails if its commit is not on GitHub.
+CI clones riscv-isa-manual at the commit `src/isa-manual-status.json` records. In this
+fork it clones riscv-unified-db from the fork and commit in `integration/versions.env`,
+because official UDB does not have the experimental extensions. A clone fails if its
+commit is not on GitHub. `experimental-extensions.yml` also runs the tests against
+official UDB, at the commit `src/isa-dependency-graph.json` records, and accepts only the
+failures listed in `integration/expected/cross.tests.txt`.
 
 Two tests skip everywhere unless `RISCV_CLANG` names a recent RISC-V clang:
 assembling every instruction example and compiling every intrinsic. Run them

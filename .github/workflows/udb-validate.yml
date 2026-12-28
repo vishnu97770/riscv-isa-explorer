@@ -32,6 +32,7 @@ on:
       - 'src/isa-dependency-graph.json'
       - 'src/riscv_extensions.json'
       - 'scripts/udb-validate/**'
+      - 'integration/versions.env'
       - '.github/workflows/udb-validate.yml'
   # Weekly, 10:00 UTC Monday, after the other UDB jobs (06:00-09:00).
   schedule:
@@ -48,7 +49,7 @@ on:
         description: 'Path in this repository to a UDB config to check as it is'
         required: false
       udb_ref:
-        description: 'riscv-unified-db commit or branch. Default: the commit our data is pinned to.'
+        description: 'Official riscv-unified-db commit or branch. Default: the UDB fork pinned in integration/versions.env.'
         required: false
 
 permissions:
@@ -65,6 +66,7 @@ jobs:
     outputs:
       mode: ${{ steps.configs.outputs.mode }}
       udb_ref: ${{ steps.ref.outputs.udb_ref }}
+      udb_repo: ${{ steps.ref.outputs.udb_repo }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -77,10 +79,11 @@ jobs:
         env:
           INPUT_REF: ${{ inputs.udb_ref }}
         run: |
-          ref="$INPUT_REF"
-          if [ -z "$ref" ]; then
-            ref=$(node -p "require('./src/isa-dependency-graph.json').sources.udb.commit")
-          fi
+          # This fork exports extensions that only its UDB fork has.
+          . integration/versions.env
+          repo=$UDB_FORK_REPO ref=$UDB_FORK_COMMIT
+          [ -z "$INPUT_REF" ] || repo=$UDB_REPO ref=$INPUT_REF
+          echo "udb_repo=$repo" >> "$GITHUB_OUTPUT"
           echo "udb_ref=$ref" >> "$GITHUB_OUTPUT"
       - name: Write the configurations
         id: configs
@@ -128,12 +131,13 @@ jobs:
           path: configs
       - name: Check out riscv-unified-db
         env:
+          REPO: ${{ needs.generate.outputs.udb_repo }}
           REF: ${{ needs.generate.outputs.udb_ref }}
         run: |
           git init -q udb
-          git -C udb fetch -q --depth 1 https://github.com/riscv/riscv-unified-db.git "$REF"
+          git -C udb fetch -q --depth 1 "$REPO" "$REF"
           git -C udb checkout -q FETCH_HEAD
-          echo "riscv-unified-db at $(git -C udb rev-parse HEAD)"
+          echo "$REPO at $(git -C udb rev-parse HEAD)"
       # Installs the Python and the packages UDB's own .python-version and
       # uv.lock name, so the validator is the one that commit ships.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -198,9 +202,10 @@ jobs:
       - name: Report
         env:
           MODE: ${{ needs.generate.outputs.mode }}
+          UDB_REPO: ${{ needs.generate.outputs.udb_repo }}
           UDB_REF: ${{ needs.generate.outputs.udb_ref }}
         run: |
-          echo "Checked against riscv-unified-db \`$UDB_REF\`." >> "$GITHUB_STEP_SUMMARY"
+          echo "Checked against $UDB_REPO at \`$UDB_REF\`." >> "$GITHUB_STEP_SUMMARY"
           if [ "$MODE" = single ]; then
             node scripts/udb-validate/report.mjs results.json --strict --summary "$GITHUB_STEP_SUMMARY"
           else
