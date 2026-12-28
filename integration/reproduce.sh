@@ -118,7 +118,9 @@ as_expected() { # <name> <file>
 explorer_tests() {
   in_explorer env UDB_DIR="$udb" UDB_PYTHON="$udb/.venv/bin/python" \
     "$here/test-results.sh" "$out" || return 1
-  sed -i.bak "s#$work#<work>#g" "$out/tests.txt" && LC_ALL=C sort -o "$out/tests.txt" "$out/tests.txt"
+  # Without paths and commit ids, a moved pin does not change the recorded results.
+  sed -i.bak "s#$work#<work>#g; s#${UDB_FORK_COMMIT:0:7}[0-9a-f]*#<fork>#g; s#${UDB_COMMIT:0:7}[0-9a-f]*#<official>#g" \
+    "$out/tests.txt" && LC_ALL=C sort -o "$out/tests.txt" "$out/tests.txt"
   as_expected tests.txt "$out/tests.txt"
 }
 
@@ -170,6 +172,7 @@ run_track() {
   local repo commit udb_repo=$UDB_REPO udb_commit=$UDB_COMMIT
   if [ "$track" = official ]; then
     repo=$EXPLORER_OFFICIAL_REPO commit=$EXPLORER_OFFICIAL_COMMIT
+    udb_commit=$EXPLORER_OFFICIAL_UDB_COMMIT
   else
     repo=$(git -C "$here" rev-parse --show-toplevel) commit=$(git -C "$here" rev-parse HEAD)
   fi

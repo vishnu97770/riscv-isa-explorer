@@ -77,9 +77,10 @@ The experimental extensions (Smsdia, Smgeien, Smijt) have their own list, by req
 CI clones riscv-isa-manual at the commit `src/isa-manual-status.json` records. In this
 fork it clones riscv-unified-db from the fork and commit in `integration/versions.env`,
 because official UDB does not have the experimental extensions. A clone fails if its
-commit is not on GitHub. `experimental-extensions.yml` also runs the tests against
+commit is not on GitHub. `official-compatibility.yml` also runs the tests against
 official UDB, at the commit `src/isa-dependency-graph.json` records, and accepts only the
-failures listed in `integration/expected/cross.tests.txt`.
+failures listed in `integration/expected/cross.tests.txt`. Its `baseline` job tests the
+official Explorer with official UDB, where nothing may fail.
 
 Two tests skip everywhere unless `RISCV_CLANG` names a recent RISC-V clang:
 assembling every instruction example and compiling every intrinsic. Run them
