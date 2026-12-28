@@ -270,6 +270,7 @@ function buildCsrEntry(csr) {
     length: normalizeCsrLength(csr.length),
     desc: csr.long_name || '',
   };
+  if (csr.definedBy) entry.defined_by = csr.definedBy;
   const fields = buildCsrFields(csr.fields);
   if (fields) entry.fields = fields;
   return entry;
@@ -723,9 +724,11 @@ const csrIndex = new Map();
 // Bit-field data is a property of the CSR itself, independent of which extension
 // lists it, so index it once by CSR name. The backfill pass below uses this to
 // add `fields` to CSRs that already exist in the catalog (issue #243).
+const udbCsrNames = new Set();
 const csrFieldsByName = {};
 const csrAddressesByName = {};
 const csrLengthsByName = {};
+const csrDefinedByName = {};
 const csrSourcesByName = {};
 const csrFiles = walkCsrFiles(UDB_CSR_DIR);
 const relativeToUdb = (file) => path.relative(udbRoot, file).split(path.sep).join('/');
@@ -755,8 +758,10 @@ for (const filepath of csrFiles) {
   if (!doc || !doc.name) continue;
 
   const entry = buildCsrEntry(doc);
+  udbCsrNames.add(doc.name);
   csrAddressesByName[doc.name] = entry.address;
   csrLengthsByName[doc.name] = entry.length;
+  if (entry.defined_by) csrDefinedByName[doc.name] = entry.defined_by;
   csrSourcesByName[doc.name] = csrLinks.get(relativeToUdb(filepath));
   if (entry.fields) csrFieldsByName[doc.name] = entry.fields;
   for (const owner of csrOwners(doc.definedBy)) {
@@ -807,6 +812,7 @@ let fieldsBackfilled = 0; // CSRs that had no map and gained one
 let fieldsCorrected = 0; // CSRs whose existing map diverged from UDB and was rewritten
 let addressesCorrected = 0;
 let lengthsCorrected = 0;
+let definedByUpdated = 0;
 let sourcesAttached = 0;
 let sourcesRemoved = 0;
 const csrsWithoutFields = [];
@@ -826,6 +832,16 @@ for (const [id, loc] of entryIndex) {
     if (csrLengthsByName[csrName] === 'MXLEN' && Number(csrEntry.length) === 64) {
       csrEntry.length = 'MXLEN';
       lengthsCorrected++;
+    }
+    const definedBy = csrDefinedByName[csrName];
+    if (definedBy) {
+      if (!csrEntry.defined_by || !fieldsMapsEqual(csrEntry.defined_by, definedBy)) {
+        csrEntry.defined_by = definedBy;
+        definedByUpdated++;
+      }
+    } else if (udbCsrNames.has(csrName) && Object.hasOwn(csrEntry, 'defined_by')) {
+      delete csrEntry.defined_by;
+      definedByUpdated++;
     }
     const source = csrSourcesByName[csrName];
     if (source && csrEntry.source !== source) {
@@ -858,6 +874,7 @@ if (
   fieldsCorrected > 0 ||
   addressesCorrected > 0 ||
   lengthsCorrected > 0 ||
+  definedByUpdated > 0 ||
   sourcesAttached > 0 ||
   sourcesRemoved > 0
 )
@@ -872,6 +889,9 @@ console.log(
 );
 console.log('CSR address pass: ' + addressesCorrected + ' address(es) normalized to hexadecimal');
 console.log('CSR length pass: ' + lengthsCorrected + ' XLEN-dependent CSR(s) updated to MXLEN');
+console.log(
+  'CSR availability pass: ' + definedByUpdated + ' CSR(s) updated availability conditions',
+);
 console.log('CSR provenance pass: ' + sourcesAttached + ' source link(s) pinned to UDB');
 if (sourcesRemoved) console.log('  ' + sourcesRemoved + ' source link(s) removed');
 if (csrsWithoutFields.length) {
