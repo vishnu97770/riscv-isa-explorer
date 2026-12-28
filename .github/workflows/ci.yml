@@ -39,7 +39,7 @@ jobs:
       # have, so it is compared with the UDB fork that has them, at the commit
       # integration/versions.env pins. The official commit is fetched too: the
       # sync tells from it which CSR files are the fork's. The comparison with
-      # official UDB is a job in experimental-extensions.yml.
+      # official UDB is a job in official-compatibility.yml.
       - name: Check out the pinned riscv-unified-db fork
         run: |
           . integration/versions.env

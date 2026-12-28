@@ -1,11 +1,10 @@
 name: Experimental extensions
 
 # What ci.yml does not check for Smsd, Smsdia, Smgeien and Smijt, which official
-# riscv-unified-db (UDB) does not have. ci.yml tests against the UDB fork that has
-# them. Here, `official-udb` runs the same tests against official UDB, where the
-# failures must be exactly the known ones, and `udb` runs the fork's own tests and
-# UDB's validator on exported configurations. integration/versions.env pins both.
-# What each test covers is in integration/TEST_MATRIX.md.
+# riscv-unified-db (UDB) does not have: the UDB fork's own tests of them, and UDB's
+# validator on exported configurations. integration/versions.env pins the fork, and
+# integration/TEST_MATRIX.md says what each test covers. The checks against official
+# UDB are in official-compatibility.yml.
 
 on:
   pull_request:
@@ -16,48 +15,6 @@ permissions:
   contents: read
 
 jobs:
-  # Some tests need the exact official commit and skip in ci.yml. They run here.
-  official-udb:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Check out official riscv-unified-db and the ISA manual, as pinned
-        run: |
-          . integration/versions.env
-          checkout() {
-            git init -q "$3"
-            git -C "$3" fetch -q --depth 1 "$1" "$2"
-            git -C "$3" checkout -q -B main FETCH_HEAD
-            echo "$1 at $(git -C "$3" rev-parse HEAD)"
-          }
-          checkout "$UDB_REPO" "$UDB_COMMIT" ../riscv-unified-db
-          checkout "$MANUAL_REPO" "$MANUAL_COMMIT" ../riscv-isa-manual
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: '0.14.0'
-          cache-dependency-glob: integration/versions.env
-      - name: Install udb
-        run: uv sync --project ../riscv-unified-db --no-dev --frozen
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Tests
-        env:
-          UDB_DIR: ${{ github.workspace }}/../riscv-unified-db
-          UDB_PYTHON: ${{ github.workspace }}/../riscv-unified-db/.venv/bin/python
-        run: integration/test-results.sh "$RUNNER_TEMP/official"
-      # Fails on a new failure or skip, and also when a known one goes away.
-      - name: Only the known failures
-        run: |
-          cat "$RUNNER_TEMP/official/tests.txt"
-          diff -u integration/expected/cross.tests.txt "$RUNNER_TEMP/official/tests.txt"
-
   udb:
     runs-on: ubuntu-latest
     timeout-minutes: 30

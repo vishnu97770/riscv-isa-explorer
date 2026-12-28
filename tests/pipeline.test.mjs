@@ -182,9 +182,17 @@ test('CI tests this fork with its UDB fork, and still compares it with official 
     assert.doesNotMatch(text, /github\.com\/riscv\/riscv-unified-db/, `${name} names official UDB`);
   }
   assert.match(buildAndTest, /integration\/check-syncs\.sh/);
-  const official = workflow('experimental-extensions.yml');
+  const official = workflow('official-compatibility.yml');
   assert.match(official, /checkout "\$UDB_REPO" "\$UDB_COMMIT"/);
   assert.match(official, /diff -u integration\/expected\/cross\.tests\.txt/);
+  // The official Explorer needs the UDB commit of its own data, not of this fork's.
+  assert.match(official, /checkout "\$UDB_REPO" "\$EXPLORER_OFFICIAL_UDB_COMMIT"/);
+  assert.match(official, /diff -u integration\/expected\/official\.tests\.txt/);
+  const baseline = fs.readFileSync(
+    path.join(root, 'integration/expected/official.tests.txt'),
+    'utf8',
+  );
+  assert.doesNotMatch(baseline, /^FAIL/m, 'the official baseline may not record a failure');
   const deploy = ci.slice(ci.indexOf('\n  deploy:'));
   assert.match(
     deploy,

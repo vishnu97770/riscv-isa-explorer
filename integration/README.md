@@ -20,7 +20,9 @@ pinned commit:
 - `udb-validate.yml`: the export matrix.
 - `experimental-extensions.yml`, `udb`: the fork's specification tests for Smsdia, Smgeien
   and Smijt, and `samples.json` through UDB's own validator.
-- `experimental-extensions.yml`, `official-udb`: the full suite against **official** UDB. It
+- `official-compatibility.yml`, `baseline`: the official Explorer with the official UDB commit
+  its data records. No test may fail, and only the known ones may skip.
+- `official-compatibility.yml`, `official-udb`: the full suite against **official** UDB. It
   passes when the failures and skips are exactly those in `expected/cross.tests.txt`, so
   green here does not mean that official UDB accepts this fork. It also runs the tests
   that need the exact official commit, which skip in `ci.yml`.
@@ -63,8 +65,9 @@ and two of them failed here while another run was using the processor.
 
 | | commit | from |
 |---|---|---|
-| UDB | `50af9180` | official; the commit both Explorers record |
-| UDB fork | `d2cba2be` | vishnu97770/riscv-unified-db `main`: the commit above, the four extensions, and one later upstream change to an editor package |
+| UDB | `e62dde90` | official; the commit this fork's data records |
+| UDB, for the official Explorer | `50af9180` | official; the commit the official Explorer's data records |
+| UDB fork | `15ca377b` | vishnu97770/riscv-unified-db `main`: the first commit above, and the four extensions |
 | Explorer, official | `2cf9b3ff` | official `main`; the upstream commit this fork was based on when the results were recorded |
 | ISA manual | `2c955229` | the commit in `src/isa-manual-status.json` |
 
@@ -131,13 +134,13 @@ result that differs fails the step, so a new skip is noticed like a new failure.
 
 ## How the baselines differ
 
-From a clean run on 2026-12-28 (Linux x86-64, empty caches, `JOBS=6`). All three
-tracks took 39 minutes and 2.5 GB:
+From a clean run on 2026-12-29 (Linux x86-64, empty caches, `JOBS=6`). All three
+tracks took 37 minutes and 2.5 GB:
 
 | | official | experimental | cross |
 |---|---|---|---|
 | UDB's checks | pass | pass | same UDB as official |
-| Explorer tests passed / failed / skipped | 1091 / 0 / 3 | 1140 / 0 / 11 | 1143 / **4** / 4 |
+| Explorer tests passed / failed / skipped | 1091 / 0 / 3 | 1148 / 0 / 11 | 1151 / **4** / 4 |
 | Exports checked | 434 | 444 | 444 |
 | New structural failures | 0 | 0 | **78** |
 | Structural failures upstream's baseline accepts | 14 | 14 | 12 |

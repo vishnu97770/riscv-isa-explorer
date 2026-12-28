@@ -1,0 +1,106 @@
+name: Official compatibility
+
+# The checks against official riscv-unified-db (UDB); ci.yml and
+# experimental-extensions.yml use the UDB fork. integration/versions.env pins every commit.
+#
+#   baseline      the official Explorer with the UDB commit its data records. Nothing
+#                 may fail, so a failure here does not come from this fork.
+#   official-udb  this fork's Explorer with official UDB, where the failures must be
+#                 exactly the known ones.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out the official Explorer, its riscv-unified-db and the ISA manual, as pinned
+        run: |
+          . integration/versions.env
+          checkout() {
+            git init -q "$3"
+            git -C "$3" fetch -q --depth 1 "$1" "$2"
+            git -C "$3" checkout -q -B main FETCH_HEAD
+            echo "$1 at $(git -C "$3" rev-parse HEAD)"
+          }
+          checkout "$EXPLORER_OFFICIAL_REPO" "$EXPLORER_OFFICIAL_COMMIT" ../official/riscv-isa-explorer
+          checkout "$UDB_REPO" "$EXPLORER_OFFICIAL_UDB_COMMIT" ../official/riscv-unified-db
+          checkout "$MANUAL_REPO" "$MANUAL_COMMIT" ../official/riscv-isa-manual
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          cache-dependency-glob: integration/versions.env
+      - name: Install udb
+        run: uv sync --project ../official/riscv-unified-db --no-dev --frozen
+      - name: Install dependencies
+        working-directory: ../official/riscv-isa-explorer
+        run: npm ci
+      - name: Build
+        working-directory: ../official/riscv-isa-explorer
+        run: npm run build
+      - name: Tests
+        working-directory: ../official/riscv-isa-explorer
+        env:
+          UDB_DIR: ${{ github.workspace }}/../official/riscv-unified-db
+          UDB_PYTHON: ${{ github.workspace }}/../official/riscv-unified-db/.venv/bin/python
+        run: ${{ github.workspace }}/integration/test-results.sh "$RUNNER_TEMP/baseline"
+      # The file lists no failure, only the tests that need a RISC-V clang.
+      - name: No failures, and only the known skips
+        run: |
+          cat "$RUNNER_TEMP/baseline/tests.txt"
+          diff -u integration/expected/official.tests.txt "$RUNNER_TEMP/baseline/tests.txt"
+      - name: The five UDB syncs give back the committed files
+        run: integration/check-syncs.sh ../official/riscv-isa-explorer ../official/riscv-unified-db
+
+  # Some tests need the exact official commit and skip in ci.yml. They run here.
+  official-udb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Check out official riscv-unified-db and the ISA manual, as pinned
+        run: |
+          . integration/versions.env
+          checkout() {
+            git init -q "$3"
+            git -C "$3" fetch -q --depth 1 "$1" "$2"
+            git -C "$3" checkout -q -B main FETCH_HEAD
+            echo "$1 at $(git -C "$3" rev-parse HEAD)"
+          }
+          checkout "$UDB_REPO" "$UDB_COMMIT" ../riscv-unified-db
+          checkout "$MANUAL_REPO" "$MANUAL_COMMIT" ../riscv-isa-manual
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          cache-dependency-glob: integration/versions.env
+      - name: Install udb
+        run: uv sync --project ../riscv-unified-db --no-dev --frozen
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Tests
+        env:
+          UDB_DIR: ${{ github.workspace }}/../riscv-unified-db
+          UDB_PYTHON: ${{ github.workspace }}/../riscv-unified-db/.venv/bin/python
+        run: integration/test-results.sh "$RUNNER_TEMP/official"
+      # Fails on a new failure or skip, and also when a known one goes away.
+      - name: Only the known failures
+        run: |
+          cat "$RUNNER_TEMP/official/tests.txt"
+          diff -u integration/expected/cross.tests.txt "$RUNNER_TEMP/official/tests.txt"
