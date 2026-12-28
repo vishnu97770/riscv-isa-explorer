@@ -182,6 +182,62 @@ test('Smidctrl in the interrupt catalogue survives a repeat sync at the UDB pin'
   assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')).s_interrupt, [entry]);
 });
 
+test('a repeat sync from the experimental UDB changes nothing, and keeps curated text', (t) => {
+  // Needs the UDB fork the CSR links name (docs/udb-source-links.md); CI's
+  // official checkout has none of these extensions.
+  const ids = ['Smsd', 'Smsdia', 'Smgeien', 'Smijt'];
+  const missing = ids.filter(
+    (id) => !fs.existsSync(path.join(UDB, 'spec', 'std', 'isa', 'ext', `${id}.yaml`)),
+  );
+  if (missing.length) return t.skip(`UDB checkout has no ${missing.join(', ')}`);
+
+  const committed = fs.readFileSync(CATALOG, 'utf8');
+  const [, repo, commit] = committed.match(
+    /https:\/\/github\.com\/((?!riscv\/)[^/"]+\/riscv-unified-db)\/blob\/([0-9a-f]{40})\//,
+  );
+  const graph = JSON.parse(
+    fs.readFileSync(path.join(root, 'src', 'isa-dependency-graph.json'), 'utf8'),
+  );
+  const workspace = fs.mkdtempSync(path.join(tmpdir(), 'experimental-sync-'));
+  t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
+  for (const dir of ['src', 'scripts']) fs.mkdirSync(path.join(workspace, dir));
+  const scope = path.join('scripts', 'udb-discovery-scope.json');
+  fs.copyFileSync(path.join(root, scope), path.join(workspace, scope));
+  const file = path.join(workspace, 'src', 'riscv_extensions.json');
+  const sync = (text) => {
+    fs.writeFileSync(file, text);
+    execFileSync(
+      process.execPath,
+      [
+        path.join(root, 'scripts', 'sync_udb_extensions.cjs'),
+        UDB,
+        `--revision=${graph.sources.udb.commit}`,
+        `--fork=${repo}@${commit}`,
+      ],
+      { cwd: workspace, stdio: 'pipe' },
+    );
+    return fs.readFileSync(file, 'utf8');
+  };
+  const same = (after, before, message) => {
+    if (after !== before) assert.deepEqual(JSON.parse(after), JSON.parse(before), message);
+    assert.ok(after === before, message);
+  };
+  same(sync(committed), committed, 'the committed catalogue is not what the sync writes');
+
+  // Text a person wrote stays. The stale version makes the sync write the file:
+  // it leaves the file alone when it has nothing to change.
+  const edited = JSON.parse(committed);
+  const entries = Object.values(edited).flat();
+  for (const entry of entries.filter((e) => ids.includes(e?.id))) {
+    for (const key of ['short', 'desc', 'use']) entry[key] = `${entry[key]} (edited)`;
+    entry.url = `https://example.com/${entry.id}`;
+  }
+  const text = () => `${JSON.stringify(edited, null, 2)}\n`;
+  const expected = text();
+  entries.find((e) => e?.id === 'Smijt').version = '0.0.1';
+  same(sync(text()), expected, 'the sync replaced curated text, or kept a stale version');
+});
+
 test('--dry-run leaves the UDB sync catalogue alone', () => {
   // Guard on the guard, mirroring the instruction-sync test above: every
   // assertion made through --dry-run depends on it really not writing.

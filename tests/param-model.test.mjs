@@ -80,6 +80,29 @@ test('mtvec offers interrupt jump table mode exactly when Smijt is selected', ()
   assert.equal(holds(['Smijt'], [0, 1]), false, 'Smijt needs mode 3');
 });
 
+// ACLIC v0.21: "aligned on a 64-byte or greater power-of-two boundary", and
+// SHAMT is a 2-bit field.
+test('Smijt takes a table alignment and shift amounts that fit mijt', () => {
+  const alignment = (MXLEN, value) =>
+    checkSchema(value, P.MIJT_BASE_ALIGNMENT.schema).length === 0 &&
+    checkRequirements(P.MIJT_BASE_ALIGNMENT, ctx(['Smijt'], { MXLEN, MIJT_BASE_ALIGNMENT: value }))
+      .holds;
+  for (const xlen of [32, 64]) {
+    for (const value of [64, 4096, 2 ** 31]) assert.equal(alignment(xlen, value), true, `${value}`);
+    for (const value of [0, 32, 96]) assert.equal(alignment(xlen, value), false, `${value}`);
+  }
+  assert.equal(alignment(32, 2 ** 32), false, 'outside a 32-bit address');
+  assert.equal(alignment(64, 2 ** 32), true);
+
+  const shamts = P.MIJT_SHAMT_LEGAL_VALUES.schema;
+  for (const value of [[0], [3], [0, 1, 2, 3]]) assert.deepEqual(checkSchema(value, shamts), []);
+  for (const value of [[], [4], [1, 1]]) assert.ok(checkSchema(value, shamts).length, `${value}`);
+
+  for (const name of ['MIJT_BASE_ALIGNMENT', 'MIJT_SHAMT_LEGAL_VALUES']) {
+    assert.deepEqual(P[name].definedBy, { extension: { name: 'Smijt' } }, name);
+  }
+});
+
 test('mideleg bit 14 (MSDEI) can be delegated only with Smsdia', () => {
   const holds = (exts, delegatable) =>
     checkRequirements(

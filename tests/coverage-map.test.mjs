@@ -72,3 +72,25 @@ test('each JS module is mentioned by at least one of the tests its row names', (
     }
   }
 });
+
+test('every Explorer test that integration/TEST_MATRIX.md names exists', () => {
+  const matrix = fs.readFileSync(path.join(root, 'integration', 'TEST_MATRIX.md'), 'utf8');
+  const named = [...matrix.matchAll(/^\| (\d+) +\| `(tests\/[^`]+)` +\| (.+?) +\|$/gm)];
+  assert.deepEqual(
+    named.map(([, number]) => Number(number)),
+    named.map((_, i) => i + 1),
+    'the tests are numbered from 1',
+  );
+  assert.ok(named.length > 0, 'the matrix names no tests');
+  for (const [, number, file, name] of named) {
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.ok(text.includes(`test('${name}'`), `${number}: ${file} has no test "${name}"`);
+  }
+  // The coverage table refers to them by number.
+  const table = matrix.slice(matrix.indexOf('| Requirement '), matrix.indexOf('| # '));
+  const used = new Set(table.match(/(?<=[|,] )\d+(?=[ ,])/g).map(Number));
+  assert.deepEqual(
+    [...used].toSorted((a, b) => a - b),
+    named.map(([, number]) => Number(number)),
+  );
+});

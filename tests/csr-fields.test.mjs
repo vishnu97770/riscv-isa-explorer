@@ -258,6 +258,33 @@ test('Smsdia has its four CSRs, and MSDEI is bit 14 of the interrupt CSRs', () =
   assert.deepEqual([...found].sort(), Object.keys(fields).sort());
 });
 
+// mgeien: Supervisor Domains v0.9, smsdia.adoc. mijt: ACLIC v0.21, aclic.adoc.
+test('mgeien and mijt have the address, width and fields of their specifications', () => {
+  const only = (id) => {
+    const { csrs } = Object.values(catalog)
+      .flat()
+      .find((ext) => ext.id === id);
+    const [[name, { address, length, priv_mode, fields }], ...rest] = Object.entries(csrs);
+    assert.deepEqual(rest, [], `${id} has one CSR`);
+    const bits = Object.fromEntries(Object.entries(fields).map(([f, { bits }]) => [f, bits]));
+    return { name, address, length, priv_mode, bits };
+  };
+  assert.deepEqual(only('Smgeien'), {
+    name: 'mgeien',
+    address: '0x74d',
+    length: 'MXLEN',
+    priv_mode: 'M',
+    bits: { A: '0', GIF: { rv32: '31-1', rv64: '63-1' } },
+  });
+  assert.deepEqual(only('Smijt'), {
+    name: 'mijt',
+    address: '0x307',
+    length: 'MXLEN',
+    priv_mode: 'M',
+    bits: { BASE: { rv32: '31-6', rv64: '63-6' }, SHAMT: '1-0' },
+  });
+});
+
 const NAMED_CSRS = ['misa', 'mstatus', 'satp', 'vtype', 'hstatus', 'fcsr', 'jvt'];
 
 test('named CSRs match UDB field-for-field: bits, dynamic marker, verbatim value, order', (t) => {

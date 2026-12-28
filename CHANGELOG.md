@@ -64,6 +64,8 @@ someone silently. Each release below records its catalogue size.
 
 ### Fixed
 
+- **Smijt is listed as version 0.8.0**, not 0.21.0, which is the number of the ACLIC
+  release. UDB records a stable specification as 0.8.0, as it does for Smidctrl.
 - **CSR source links open the file the data came from.** Links for data synced from a
   fork named the official repository, at a commit without that file or with another
   version of it. The UDB sync now compares file contents before it writes a link, and
