@@ -35,16 +35,25 @@ jobs:
         run: npm run sync:check
       # The tests that compare our data with riscv-unified-db skip without a
       # checkout, and on 2026-10-12 that let a failure surface only in the
-      # weekly sync. Cloned at the exact commit the data files record, so the
-      # result never depends on what UDB merged today, and the fetch itself
-      # fails if that commit is not on GitHub (generated from a local branch).
-      - name: Check out riscv-unified-db at the pinned commit
+      # weekly sync. This fork's data has extensions that official UDB does not
+      # have, so it is compared with the UDB fork that has them, at the commit
+      # integration/versions.env pins. The official commit is fetched too: the
+      # sync tells from it which CSR files are the fork's. The comparison with
+      # official UDB is a job in experimental-extensions.yml.
+      - name: Check out the pinned riscv-unified-db fork
         run: |
-          pin=$(node -p "require('./src/isa-dependency-graph.json').sources.udb.commit")
+          . integration/versions.env
           git init -q ../riscv-unified-db
-          git -C ../riscv-unified-db fetch -q --depth 1 https://github.com/riscv/riscv-unified-db.git "$pin"
-          git -C ../riscv-unified-db checkout -q FETCH_HEAD
-          echo "riscv-unified-db at $pin"
+          git -C ../riscv-unified-db fetch -q --depth 1 "$UDB_REPO" "$UDB_COMMIT"
+          git -C ../riscv-unified-db fetch -q --depth 1 "$UDB_FORK_REPO" "$UDB_FORK_COMMIT"
+          git -C ../riscv-unified-db checkout -q -B main FETCH_HEAD
+          echo "$UDB_FORK_REPO at $(git -C ../riscv-unified-db rev-parse HEAD)"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          cache-dependency-glob: integration/versions.env
+      - name: Install udb
+        run: uv sync --project ../riscv-unified-db --no-dev --frozen
       # The same for the ISA manual snapshot (src/isa-manual-status.json), so
       # tests/pipeline.test.mjs can check it regenerates from its commit.
       - name: Check out riscv-isa-manual at the pinned commit
@@ -55,10 +64,14 @@ jobs:
           git -C ../riscv-isa-manual checkout -q FETCH_HEAD
           echo "riscv-isa-manual at $pin"
       - name: Tests
-        # Explicit, so the CSR-field tests accept the detached checkout above.
         env:
           UDB_DIR: ${{ github.workspace }}/../riscv-unified-db
+          UDB_PYTHON: ${{ github.workspace }}/../riscv-unified-db/.venv/bin/python
         run: npm test
+      # The test that regenerates these files skips here: it needs a checkout of the
+      # official commit, where it is a known failure. This is the same check.
+      - name: The five UDB syncs give back the committed files
+        run: integration/check-syncs.sh . ../riscv-unified-db
 
       # Validates generated -march strings against a real toolchain rather than
       # against our own model of the spec. This caught a case the unit tests
@@ -74,7 +87,7 @@ jobs:
       # The cost is that ubuntu-24.04 ships clang 18, which rejects Ssccptr and
       # calls Zcmop experimental — both ratified, both in RVA23/RVB23. Those four
       # profile strings are tagged `modern` in the matrix and skipped here. The
-      # dedicated macOS job below checks them with clang 21 on every run.
+      # modern-march job below checks them with clang 21 on every run.
       # Use the compiler the runner already has. ubuntu-24.04 ships clang, and
       # every attempt to install one has cost us a build: apt.llvm.org hung to
       # the 6-hour limit twice, and `apt-get install clang` then hung to the
@@ -129,10 +142,12 @@ jobs:
           exit $fail
 
   # The distro compiler intentionally covers only the stable/core subset above.
-  # macOS 26 ships Apple clang 21, which checks every profile and every
-  # non-allowlisted ratified catalogue entry in the exhaustive matrix.
+  # ubuntu-26.04 has clang 21 preinstalled, which checks every profile and every
+  # non-allowlisted ratified catalogue entry in the exhaustive matrix. Upstream
+  # uses macos-26, but this fork never gets such a runner: GitHub cancels the job
+  # after 15 minutes, before its first step.
   modern-march:
-    runs-on: macos-26
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -144,11 +159,11 @@ jobs:
       - name: Validate profiles and ratified catalogue with clang 21
         run: |
           set -uo pipefail
-          clang --version | head -1
+          clang-21 --version | head -1
           fail=0 checked=0 skipped=0
           while IFS=$'\t' read -r target march tier; do
             if [ "$tier" = known-unsupported ]; then
-              if clang --target="$target" -march="$march" -x c /dev/null -fsyntax-only 2>/tmp/err; then
+              if clang-21 --target="$target" -march="$march" -x c /dev/null -fsyntax-only 2>/tmp/err; then
                 echo "FAIL  $march  <- clang now accepts this; remove it from CLANG21_UNSUPPORTED"
                 fail=1
               else
@@ -161,7 +176,7 @@ jobs:
               continue
             fi
             checked=$((checked+1))
-            if clang --target="$target" -march="$march" -x c /dev/null -fsyntax-only 2>/tmp/err; then
+            if clang-21 --target="$target" -march="$march" -x c /dev/null -fsyntax-only 2>/tmp/err; then
               echo "ok    $march"
             else
               echo "FAIL  $march  <- $(head -1 /tmp/err)"
@@ -177,11 +192,14 @@ jobs:
 
   # Publishes to the gh-pages branch, which is what Pages serves. Gated on
   # build-and-test so only tested code reaches the live site, and restricted to
-  # pushes on main so pull requests never publish.
+  # pushes on main so pull requests never publish. Only the official repository
+  # has a site; a fork must not publish a second one.
   deploy:
     needs: [build-and-test, modern-march]
     timeout-minutes: 10
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'riscv/riscv-isa-explorer' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

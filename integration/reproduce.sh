@@ -73,8 +73,6 @@ checkout() { # <repo> <commit> <dir>
     [ "$(git -C "$3" rev-parse HEAD)" = "$2" ]
 }
 
-fork_name() { sed -E 's#^https://github.com/(.*)\.git$#\1#' <<<"$UDB_FORK_REPO"; }
-
 in_udb() { (cd "$udb" && mise exec -- "$@"); }
 in_explorer() { (cd "$explorer" && mise exec "node@$EXPLORER_NODE" -- "$@"); }
 
@@ -102,33 +100,6 @@ udb_checks() {
   wait
 }
 
-# Run the Explorer's five UDB syncs and require the committed files back. The
-# other four syncs record the commit of the checkout, and the fork's data files
-# name the official one, so it is put back first.
-syncs_reproduce() {
-  local sync file fork=()
-  if [ "$track" = experimental ]; then
-    fork=("--fork=$(fork_name)@$UDB_FORK_COMMIT")
-    # To tell which CSR files are the fork's, the sync needs the official ones.
-    git -C "$udb" fetch -q --depth 1 "$UDB_REPO" "$UDB_COMMIT" || return 1
-  fi
-  in_explorer node scripts/sync_udb_extensions.cjs "$udb" --revision="$UDB_COMMIT" \
-    "${fork[@]}" || return 1
-  in_explorer node scripts/seed-dependency-graph.mjs --udb "$udb" || return 1
-  for sync in sync_udb_params sync_instruction_metadata sync-profile-optional; do
-    in_explorer node "scripts/$sync.mjs" "$udb" || return 1
-  done
-  for file in "$explorer"/src/*.json; do
-    [ "$(basename "$file")" = riscv_extensions.json ] ||
-      sed -i.bak "s/$(git -C "$udb" rev-parse HEAD)/$UDB_COMMIT/g" "$file"
-  done
-  rm -f "$explorer"/src/*.json.bak
-  git -C "$explorer" --no-pager diff --exit-code --stat
-  local status=$?
-  git -C "$explorer" checkout -q -- src
-  return $status
-}
-
 # Compare a result with expected/<track>.<name>, or record it. Only cross may
 # have failures at all, so recording can never bless one on the other tracks.
 as_expected() { # <name> <file>
@@ -145,15 +116,9 @@ as_expected() { # <name> <file>
 # What `npm test` runs, with a machine-readable report. The failing and skipped
 # tests are compared by name, so a new skip is noticed like a new failure.
 explorer_tests() {
-  # The page tests keep every page open, and can need more memory than Node's default.
-  (cd "$explorer" && NODE_OPTIONS=--max-old-space-size=4096 UDB_DIR=$udb UDB_PYTHON=$udb/.venv/bin/python \
-    mise exec "node@$EXPLORER_NODE" -- node --test --test-reporter=tap tests/*.test.mjs) \
-    >"$out/tests.tap"
-  grep -E '^# (tests|pass|fail|skipped) ' "$out/tests.tap" || return 1
-  {
-    sed -nE 's/^not ok [0-9]+ - /FAIL  /p' "$out/tests.tap"
-    sed -nE 's/^ok [0-9]+ - (.*) # SKIP ?(.*)/SKIP  \1  [\2]/p' "$out/tests.tap"
-  } | sed "s#$work#<work>#g" | LC_ALL=C sort >"$out/tests.txt"
+  in_explorer env UDB_DIR="$udb" UDB_PYTHON="$udb/.venv/bin/python" \
+    "$here/test-results.sh" "$out" || return 1
+  sed -i.bak "s#$work#<work>#g" "$out/tests.txt" && LC_ALL=C sort -o "$out/tests.txt" "$out/tests.txt"
   as_expected tests.txt "$out/tests.txt"
 }
 
@@ -224,7 +189,7 @@ run_track() {
   [ "$track" = cross ] || udb_checks
 
   # On cross the committed data cannot come back; its tests record that.
-  [ "$track" = cross ] || step explorer-syncs syncs_reproduce
+  [ "$track" = cross ] || step explorer-syncs in_explorer "$here/check-syncs.sh" "$explorer" "$udb"
   step explorer-sync-check in_explorer npm run sync:check
   step explorer-build in_explorer npm run build
   step explorer-lint in_explorer npm run lint

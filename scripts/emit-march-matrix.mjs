@@ -43,8 +43,8 @@ const BASES = ['RV32I', 'RV64I', 'RV32E', 'RV64E'];
 //             respectively. Both are ratified; the compiler is simply behind.
 //   known-unsupported — ratified catalogue data newer than clang 21. Kept in
 //             the emitted matrix so the blind spot is explicit and countable.
-// CI validates `core` on Ubuntu's distro compiler and `modern` on the macOS 26
-// image, whose preinstalled Apple clang 21 avoids a network/toolchain install.
+// CI validates `core` on Ubuntu's distro compiler and `modern` on the Ubuntu 26.04
+// image, whose preinstalled clang 21 avoids a network/toolchain install.
 const seen = new Set();
 const emit = (march, tier) => {
   if (!march || seen.has(march)) return;
