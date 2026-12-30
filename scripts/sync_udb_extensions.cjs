@@ -437,6 +437,12 @@ if (discovery.unlisted.length) {
     console.log('    ' + id + ' (' + state + ' ' + version + ')');
   }
 }
+// Someone approved these, so leaving one out must not look like a finished sync.
+if (discovery.refused.length) {
+  for (const { id, reason } of discovery.refused) console.error('ERROR: ' + id + ': ' + reason);
+  console.error('Fix scripts/udb-discovery-scope.json or UDB. Aborting without writing.');
+  process.exit(1);
+}
 console.log('');
 
 // Build a flat index of every catalog entry, keyed by id.
@@ -742,6 +748,7 @@ const csrAddressesByName = {};
 const csrLengthsByName = {};
 const csrConditionsByName = {}; // null: UDB has the CSR, without such a condition
 const csrSourcesByName = {};
+const unreadableCsrs = [];
 const csrFiles = walkCsrFiles(UDB_CSR_DIR);
 const relativeToUdb = (file) => path.relative(udbRoot, file).split(path.sep).join('/');
 let csrLinks;
@@ -765,9 +772,13 @@ for (const filepath of csrFiles) {
   } catch (err) {
     parseFailures++;
     console.warn('  warning: could not parse ' + filepath + ': ' + err.message);
+    unreadableCsrs.push(relativeToUdb(filepath));
     continue;
   }
-  if (!doc || !doc.name) continue;
+  if (!doc || !doc.name) {
+    unreadableCsrs.push(relativeToUdb(filepath));
+    continue;
+  }
 
   const entry = buildCsrEntry(doc);
   csrAddressesByName[doc.name] = entry.address;
@@ -781,6 +792,14 @@ for (const filepath of csrFiles) {
     if (!csrIndex.has(id)) csrIndex.set(id, {});
     csrIndex.get(id)[doc.name] = entry;
   }
+}
+
+// Which extension an unreadable file belongs to is unknown, so it could be a new
+// one's. Without an import the file stays a warning: the catalogue keeps its CSR.
+if (discovery.additions.length && unreadableCsrs.length) {
+  for (const file of unreadableCsrs) console.error('ERROR: could not read a CSR from ' + file);
+  console.error('A new extension may be missing that CSR. Aborting without writing.');
+  process.exit(1);
 }
 
 let csrsAdded = 0;
@@ -905,6 +924,19 @@ console.log('CSR provenance pass: ' + sourcesAttached + ' source link(s) pinned 
 if (sourcesRemoved) console.log('  ' + sourcesRemoved + ' source link(s) removed');
 if (csrsWithoutFields.length) {
   console.log('  no UDB fields found for: ' + csrsWithoutFields.join(', '));
+}
+
+// Not errors: UDB may be right. But nothing here can tell, so a person should look.
+const toCheck = discovery.additions.flatMap(({ entry }) => [
+  ...(entry.state === 'ratified' && !entry.ratification_date
+    ? [entry.id + ': ratified, but UDB gives no ratification date']
+    : []),
+  ...(entry.csrs ? [] : [entry.id + ': no CSRs found']),
+]);
+if (toCheck.length) {
+  console.log('');
+  console.log('Check by hand:');
+  for (const line of toCheck) console.log('  ' + line);
 }
 
 // This guard runs BEFORE the write: past the threshold, the in-memory catalog is

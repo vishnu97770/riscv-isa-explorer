@@ -5,13 +5,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import discovery from '../scripts/udb-discovery.cjs';
+import { gitEnv } from '../scripts/kernel-git.mjs';
 
 const { planDiscovery, uncataloguedFiles } = discovery;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -304,12 +305,9 @@ function fixture(t, { scope = SCOPE, udbFiles = {} } = {}) {
     dir,
     read,
     sync: (...flags) => node(inRepo('sync_udb_extensions.cjs'), 'udb', '--revision=test', ...flags),
+    seed: () => node('scripts/seed-dependency-graph.mjs', '--udb', 'udb'),
     syncAll() {
-      const runs = [
-        this.sync(),
-        node('scripts/seed-dependency-graph.mjs', '--udb', 'udb'),
-        node(inRepo('sync_udb_params.mjs'), 'udb'),
-      ];
+      const runs = [this.sync(), this.seed(), node(inRepo('sync_udb_params.mjs'), 'udb')];
       for (const run of runs) assert.equal(run.status, 0, run.stdout + run.stderr);
       return ['riscv_extensions', 'isa-dependency-graph', 'isa-params'].map((f) =>
         read(`src/${f}.json`),
@@ -386,6 +384,135 @@ test('an approved extension with a broken file stops the sync before it writes',
   assert.equal(status, 1);
   assert.match(stderr, /Zfoo\.yaml could not be parsed/);
   assert.equal(workspace.read('src/riscv_extensions.json'), before);
+});
+
+/** Runs the extension sync, which must fail, say why, and leave the catalogue alone. */
+function assertStops(workspace, reason) {
+  const before = workspace.read('src/riscv_extensions.json');
+  const { status, stderr } = workspace.sync();
+  assert.equal(status, 1);
+  assert.match(stderr, reason);
+  assert.equal(workspace.read('src/riscv_extensions.json'), before);
+}
+
+test('an approved extension UDB does not have stops the sync before it writes', (t) => {
+  const scope = { ...SCOPE, Zgone: { category: 'z_integer' } };
+  assertStops(fixture(t, { scope }), /ERROR: Zgone: not in this UDB checkout/);
+});
+
+test('an approved extension in a misspelled state stops the sync before it writes', (t) => {
+  const udbFiles = { 'ext/Zfoo.yaml': inState('ratifed') };
+  assertStops(fixture(t, { udbFiles }), /ERROR: Zfoo: unsupported state "ratifed"/);
+});
+
+test('an approved extension without a link stops the sync before it writes', (t) => {
+  const versions = [{ version: '1.0.0', state: 'ratified', ratification_date: '2026-01' }];
+  const udbFiles = { 'ext/Zfoo.yaml': ext('Zfoo', { versions }) };
+  assertStops(fixture(t, { udbFiles }), /ERROR: Zfoo: UDB gives no https link/);
+});
+
+test('an unreadable CSR file stops an import, since the CSR could be the new one', (t) => {
+  for (const broken of ['name: [unclosed\n', 'long_name: No name\n']) {
+    const udbFiles = { 'csr/foocsr.yaml': broken, 'csr/other.yaml': 'name: other\n' };
+    assertStops(fixture(t, { udbFiles }), /ERROR: .*foocsr\.yaml/);
+  }
+});
+
+test('an unreadable CSR file is still only a warning when nothing is imported', (t) => {
+  const udbFiles = { 'csr/foocsr.yaml': 'name: [unclosed\n', 'csr/other.yaml': 'name: other\n' };
+  const { status, stderr } = fixture(t, { scope: {}, udbFiles }).sync();
+  assert.equal(status, 0);
+  assert.match(stderr, /warning: could not parse .*foocsr\.yaml/);
+});
+
+test('a new extension that requires one UDB does not have stops the seeder', (t) => {
+  const requirements = [
+    { extension: { name: 'Zgone' } },
+    { extension: { anyOf: [{ name: 'Zold' }, { name: 'Zgone' }] } },
+  ];
+  for (const requirement of requirements) {
+    const udbFiles = { 'ext/Zfoo.yaml': ext('Zfoo', { requirements: requirement }) };
+    const workspace = fixture(t, { udbFiles });
+    assert.equal(workspace.sync().status, 0);
+    const { status, stderr } = workspace.seed();
+    assert.equal(status, 1);
+    assert.match(stderr, /ERROR: Zfoo requires Zgone, which this UDB checkout does not have/);
+    assert.equal(fs.existsSync(path.join(workspace.dir, 'src/isa-dependency-graph.json')), false);
+  }
+});
+
+test('an extension already in the graph does not stop the seeder', (t) => {
+  const workspace = fixture(t);
+  workspace.syncAll();
+  const zfoo = ext('Zfoo', { requirements: { extension: { name: 'Zgone' } } });
+  const target = path.join(workspace.dir, 'udb/spec/std/isa/ext/Zfoo.yaml');
+  fs.writeFileSync(target, YAML.stringify(zfoo));
+  assert.equal(workspace.seed().status, 0);
+});
+
+test('what only a person can judge is listed, and does not stop the import', (t) => {
+  const versions = [{ version: '1.0.0', state: 'ratified', url: 'https://example.com/spec.pdf' }];
+  const udbFiles = { 'ext/Zfoo.yaml': ext('Zfoo', { versions }) };
+  const { status, stdout } = fixture(t, { udbFiles }).sync();
+  assert.equal(status, 0);
+  assert.match(stdout, /Zfoo: ratified, but UDB gives no ratification date/);
+  assert.match(stdout, /Smfoo: no CSRs found/);
+  assert.doesNotMatch(stdout, /Zfoo: no CSRs|Smfoo: ratified/);
+});
+
+test('a complete import lists nothing to check', (t) => {
+  const { stdout } = fixture(t, { scope: { Zfoo: SCOPE.Zfoo } }).sync();
+  assert.match(stdout, /added Zfoo/);
+  assert.doesNotMatch(stdout, /Check by hand/);
+});
+
+test('when one of the five syncs fails, run-syncs.sh puts every data file back', (t) => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'run-syncs-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const sub of ['integration', 'scripts', 'src', 'udb']) fs.mkdirSync(path.join(dir, sub));
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
+      cwd: path.join(dir, 'udb'),
+      encoding: 'utf8',
+      env: gitEnv(),
+    }).trim();
+  git('init', '-q');
+  git('commit', '-q', '--allow-empty', '--no-gpg-sign', '-m', 'udb');
+  fs.writeFileSync(
+    path.join(dir, 'integration/versions.env'),
+    `UDB_COMMIT=${git('rev-parse', 'HEAD')}\nUDB_FORK_COMMIT=none\nEXPLORER_OFFICIAL_UDB_COMMIT=none\n`,
+  );
+  const script = path.join(dir, 'integration/run-syncs.sh');
+  fs.copyFileSync(path.join(root, 'integration/run-syncs.sh'), script);
+
+  const syncs = [
+    ['sync_udb_extensions.cjs', 'riscv_extensions'],
+    ['seed-dependency-graph.mjs', 'isa-dependency-graph'],
+    ['sync_udb_params.mjs', 'isa-params'],
+    ['sync_instruction_metadata.mjs', 'instruction-metadata'],
+    ['sync-profile-optional.mjs', 'profile-optional'],
+  ];
+  const data = () => syncs.map(([, f]) => fs.readFileSync(path.join(dir, `src/${f}.json`), 'utf8'));
+  const run = (failing) => {
+    for (const [name, output] of syncs) {
+      fs.writeFileSync(path.join(dir, `src/${output}.json`), 'old');
+      const write = `import('node:fs').then((fs) => {
+        fs.writeFileSync('src/${output}.json', 'new');
+        process.exitCode = ${name === failing ? 1 : 0};
+      });`;
+      fs.writeFileSync(path.join(dir, 'scripts', name), write);
+    }
+    return spawnSync('bash', [script, dir, path.join(dir, 'udb')], { encoding: 'utf8' });
+  };
+
+  assert.equal(run(null).status, 0);
+  assert.deepEqual(data(), Array(5).fill('new'));
+  for (const [name] of syncs) {
+    const { status, stderr } = run(name);
+    assert.equal(status, 1, name);
+    assert.match(stderr, /data files are as they were/, name);
+    assert.deepEqual(data(), Array(5).fill('old'), name);
+  }
 });
 
 test('an unapproved broken file does not stop the approved ones', (t) => {

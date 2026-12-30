@@ -22,8 +22,10 @@ someone silently. Each release below records its catalogue size.
   `NUM_SUPERVISOR_INTERRUPT_DOMAINS` parameter, all from UDB. `MIDELEG_DELEGATABLE`
   now allows bit 14 when Smsdia is selected.
 - **The UDB sync can add extensions the catalogue lacks**, once they are approved in
-  `scripts/udb-discovery-scope.json`. The list is empty, so no entry changes. See
-  `docs/udb-discovery.md`.
+  `scripts/udb-discovery-scope.json`. The list is empty, so no entry changes. An
+  approved extension that would arrive incomplete stops the sync, and
+  `integration/run-syncs.sh` puts every data file back when a sync fails. See
+  `docs/udb-discovery.md`, and `docs/udb-discovery-demo.md` for a run on a real one.
 - **Smijt (Interrupt jump table at Machine level) is in the catalogue**, with its
   `mijt` CSR and the `MIJT_BASE_ALIGNMENT` and `MIJT_SHAMT_LEGAL_VALUES` parameters
   from UDB. `MTVEC_MODES` now offers mode 3, which needs Smijt.
