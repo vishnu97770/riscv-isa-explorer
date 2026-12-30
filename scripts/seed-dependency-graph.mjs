@@ -646,6 +646,30 @@ while (pending.length) {
   collectTargets(node);
 }
 
+// An extension new to the graph must not bring in a requirement UDB cannot
+// resolve: the edge would point at a name nothing defines.
+if (!checkOnly) {
+  const before = fs.existsSync(GRAPH_PATH)
+    ? (JSON.parse(fs.readFileSync(GRAPH_PATH, 'utf8')).nodes ?? {})
+    : {};
+  const isNew = (id) => !before[id] || before[id].catalogued === false;
+  const missing = catalogIds.filter(isNew).flatMap((id) => {
+    const { requires, requiresOneOf = [] } = nodes[id];
+    const fromUdb = [
+      ...requires.filter((edge) => edge.src === 'udb').map((edge) => edge.ext),
+      ...requiresOneOf.filter((c) => c.src === 'udb').flatMap((c) => c.options),
+    ];
+    return fromUdb.filter((ext) => !udbKnown.has(ext)).map((ext) => [id, ext]);
+  });
+  if (missing.length) {
+    for (const [id, ext] of missing) {
+      console.error(`ERROR: ${id} requires ${ext}, which this UDB checkout does not have`);
+    }
+    console.error('Aborting without writing the graph.');
+    process.exit(1);
+  }
+}
+
 const graph = {
   $comment:
     'Dependency graph for RISC-V extensions. Source of truth, maintained by hand. ' +

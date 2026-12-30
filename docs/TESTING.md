@@ -47,6 +47,7 @@ a row here and a test behind it.
 | The UDB sync takes each extension's version, state and ratification date from UDB on every run, deferring to the ISA manual's ratified list; the catalogue agrees with UDB at the pinned commit | `scripts/udb-status.cjs` | `udb-status` |
 | Where each synced CSR's source link points | `scripts/udb-source-links.cjs` | `udb-source-links`, `pipeline` |
 | Deciding which UDB extensions the catalogue lacks may be imported | `scripts/udb-discovery.cjs`, `scripts/udb-discovery-scope.json` | `udb-discovery` |
+| An import that would be incomplete stops | `scripts/sync_udb_extensions.cjs`, `scripts/seed-dependency-graph.mjs` | `udb-discovery` |
 | Opcodes drift report | `scripts/check-opcodes-drift.mjs` | `opcodes-drift` |
 | Releasing issue assignments with no activity for 30 days (daily, `release-stale-claims.yml`) | `scripts/release-stale-claims.mjs` | `release-stale-claims` |
 | Labelling pull requests with unsigned commits and explaining how to sign (`unsigned-commits.yml`) | `scripts/unsigned-commits.mjs` | `unsigned-commits` |

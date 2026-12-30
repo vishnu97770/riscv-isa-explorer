@@ -58,9 +58,25 @@ dependencies, CSRs or versions, so each still has one parser.
 | in the catalogue already, in any letter case | left alone |
 | an alias (`I`), or in `UPSTREAM_PHANTOM_EXTENSIONS` | refused |
 | in a file with another name, or claimed by two files | refused |
+| approved, but not in the UDB checkout | refused |
 | without an https link | refused |
 | malformed and not approved | a warning; the rest still import |
 | malformed and approved, or given an unknown category | the sync stops and writes nothing |
+
+**Refused means the sync stops**: it exits 1, says why, and writes nothing. So does
+an approved extension that would arrive incomplete:
+
+| problem | found by |
+|---|---|
+| it requires an extension UDB does not have | the seeder |
+| any CSR file is unreadable, as it could be the new extension's | the extension sync |
+
+Some gaps may be correct, so the sync only lists them, under `Check by hand`: a
+ratified extension without a ratification date, and one without CSRs. UDB does not say
+how many CSRs an extension should have, so a CSR file that is missing looks the same as
+an extension that has none.
+
+These rules apply when an extension is imported. Later syncs treat it like any other.
 
 New entries go at the end of their category, sorted by name within one run.
 
@@ -85,8 +101,9 @@ categories, asking for `allowDraft`, and refusing `nonstandard-released`.
 - **The category is written down, not guessed.** UDB has no such field. Mapping
   each three-letter prefix to its most common category places only 198 of the 219
   current entries correctly.
-- **An approved but broken file stops the sync.** Someone asked for that
-  extension, so leaving it out quietly would be worse than a failed run.
+- **An approved extension that cannot be imported whole stops the sync.** Someone
+  asked for it, so leaving it out quietly would be worse than a failed run. The cost:
+  one wrong approval holds up the weekly sync until it is corrected or removed.
 
 ## Limitations
 
