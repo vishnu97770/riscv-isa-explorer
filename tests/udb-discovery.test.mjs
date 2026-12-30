@@ -5,13 +5,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import discovery from '../scripts/udb-discovery.cjs';
+import { gitEnv } from '../scripts/kernel-git.mjs';
 
 const { planDiscovery, uncataloguedFiles } = discovery;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -463,6 +464,55 @@ test('a complete import lists nothing to check', (t) => {
   const { stdout } = fixture(t, { scope: { Zfoo: SCOPE.Zfoo } }).sync();
   assert.match(stdout, /added Zfoo/);
   assert.doesNotMatch(stdout, /Check by hand/);
+});
+
+test('when one of the five syncs fails, run-syncs.sh puts every data file back', (t) => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'run-syncs-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const sub of ['integration', 'scripts', 'src', 'udb']) fs.mkdirSync(path.join(dir, sub));
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
+      cwd: path.join(dir, 'udb'),
+      encoding: 'utf8',
+      env: gitEnv(),
+    }).trim();
+  git('init', '-q');
+  git('commit', '-q', '--allow-empty', '--no-gpg-sign', '-m', 'udb');
+  fs.writeFileSync(
+    path.join(dir, 'integration/versions.env'),
+    `UDB_COMMIT=${git('rev-parse', 'HEAD')}\nUDB_FORK_COMMIT=none\nEXPLORER_OFFICIAL_UDB_COMMIT=none\n`,
+  );
+  const script = path.join(dir, 'integration/run-syncs.sh');
+  fs.copyFileSync(path.join(root, 'integration/run-syncs.sh'), script);
+
+  const syncs = [
+    ['sync_udb_extensions.cjs', 'riscv_extensions'],
+    ['seed-dependency-graph.mjs', 'isa-dependency-graph'],
+    ['sync_udb_params.mjs', 'isa-params'],
+    ['sync_instruction_metadata.mjs', 'instruction-metadata'],
+    ['sync-profile-optional.mjs', 'profile-optional'],
+  ];
+  const data = () => syncs.map(([, f]) => fs.readFileSync(path.join(dir, `src/${f}.json`), 'utf8'));
+  const run = (failing) => {
+    for (const [name, output] of syncs) {
+      fs.writeFileSync(path.join(dir, `src/${output}.json`), 'old');
+      const write = `import('node:fs').then((fs) => {
+        fs.writeFileSync('src/${output}.json', 'new');
+        process.exitCode = ${name === failing ? 1 : 0};
+      });`;
+      fs.writeFileSync(path.join(dir, 'scripts', name), write);
+    }
+    return spawnSync('bash', [script, dir, path.join(dir, 'udb')], { encoding: 'utf8' });
+  };
+
+  assert.equal(run(null).status, 0);
+  assert.deepEqual(data(), Array(5).fill('new'));
+  for (const [name] of syncs) {
+    const { status, stderr } = run(name);
+    assert.equal(status, 1, name);
+    assert.match(stderr, /data files are as they were/, name);
+    assert.deepEqual(data(), Array(5).fill('old'), name);
+  }
 });
 
 test('an unapproved broken file does not stop the approved ones', (t) => {

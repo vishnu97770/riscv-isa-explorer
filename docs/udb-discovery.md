@@ -71,6 +71,9 @@ an approved extension that would arrive incomplete:
 | it requires an extension UDB does not have | the seeder |
 | any CSR file is unreadable, as it could be the new extension's | the extension sync |
 
+`integration/run-syncs.sh` runs all five syncs, and puts every data file back if one
+fails. Run separately, an earlier sync's files stay written.
+
 Some gaps may be correct, so the sync only lists them, under `Check by hand`: a
 ratified extension without a ratification date, and one without CSRs. UDB does not say
 how many CSRs an extension should have, so a CSR file that is missing looks the same as
