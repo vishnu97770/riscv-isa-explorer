@@ -171,6 +171,12 @@ What a clean experimental run does not show:
 - Two versions float: mise itself, and Python's patch release, since UDB asks for 3.15.
   The recorded run used Python 3.15.3.
 
+## The discovery demo
+
+`demo-discovery.mjs` imports a real extension that the catalogue lacks, twice, and then
+tries nine incomplete ones. [docs/udb-discovery-demo.md](../docs/udb-discovery-demo.md)
+has the command and the results. It is not a part of the full run or of CI.
+
 ## Changing a pin
 
 When the UDB fork changes, put its new commit in `UDB_FORK_COMMIT` and run the UDB sync, so
