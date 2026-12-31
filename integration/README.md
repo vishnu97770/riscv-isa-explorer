@@ -68,7 +68,7 @@ and two of them failed here while another run was using the processor.
 | UDB | `e62dde90` | official; the baseline this fork's data records |
 | UDB, for the official Explorer | `50af9180` | official; the commit the official Explorer's data records |
 | UDB fork | `15ca377b` | vishnu97770/riscv-unified-db `main`: the first commit above, and the four extensions |
-| Explorer, official | `2cf9b3ff` | official `main`; the upstream commit this fork was based on when the results were recorded |
+| Explorer, official | `ff492cb4` | official `main` at 1.22.0; the last upstream commit merged into this fork |
 | ISA manual | `2c955229` | the commit in `src/isa-manual-status.json` |
 
 The fork's Explorer is not pinned. `experimental` and `cross` test the commit this

@@ -41,7 +41,7 @@ and a hash of each file in `src/`, before and after.
 Recorded on 2026-12-31:
 
 ```text
-Official Explorer 2cf9b3ff, UDB fork 15ca377b
+Official Explorer ff492cb4, UDB fork 15ca377b
 
 Before:
   Smsd: absent
