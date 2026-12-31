@@ -18439,6 +18439,30 @@
  "listed": {},
  "bundles": {},
  "pending": {
+  "Smsd": {
+   "title": "target/riscv: Implement experimental Smsd extension",
+   "authors": [
+    "LIU Zhiwei"
+   ],
+   "versions": [
+    {
+     "version": "v9",
+     "date": "2026-12-12",
+     "author": "LIU Zhiwei",
+     "resends": 0,
+     "href": "https://lore.kernel.org/qemu-riscv/cover.1797007500.git.zhiwei_liu@linux.alibaba.com/"
+    }
+   ],
+   "firstPatch": "2026-12-12",
+   "lastPosted": "2026-12-12",
+   "review": {
+    "replies": 0,
+    "people": 0
+   },
+   "earlier": [],
+   "merged": null,
+   "ai": null
+  },
   "Ssdtso": {
    "title": "linux-user/riscv: Add Ssdtso extension to hwprobe",
    "authors": [
@@ -18762,6 +18786,30 @@
      }
     ]
    }
+  },
+  "Ziccamoc": {
+   "title": "target/riscv: add ziccamoc, gate on zacas",
+   "authors": [
+    "Trevor Gamblin"
+   ],
+   "versions": [
+    {
+     "version": "v1",
+     "date": "2026-12-22",
+     "author": "Trevor Gamblin",
+     "resends": 0,
+     "href": "https://lore.kernel.org/qemu-riscv/20261222-ziccamoc-v1-2-bbdd8cb24e8e@baylibre.com/"
+    }
+   ],
+   "firstPatch": "2026-12-22",
+   "lastPosted": "2026-12-22",
+   "review": {
+    "replies": 2,
+    "people": 1
+   },
+   "earlier": [],
+   "merged": null,
+   "ai": null
   },
   "Zvbdota": {
    "title": "target/riscv: Add Zvdota/Zvbdota families of dot-product extensions",

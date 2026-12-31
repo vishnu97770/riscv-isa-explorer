@@ -46,6 +46,54 @@
    ],
    "ai": null
   },
+  "03bb37060273": {
+   "commit": {
+    "sha": "03bb37060273",
+    "subject": "[RISCV][llvm] Rename zvqdotq to zvdot4a8i (#179393)",
+    "applied": "2026-02-24",
+    "committer": ""
+   },
+   "release": {
+    "version": "23",
+    "date": "2026-08-25"
+   },
+   "title": "[RISCV][llvm] Rename zvqdotq to zvdot4a8i",
+   "partial": false,
+   "curated": false,
+   "people": {
+    "author": "Brandon Wu",
+    "coDevelopedBy": [],
+    "reviewedBy": [
+     "Sam Elliott",
+     "Pengcheng Wang",
+     "Craig Topper"
+    ],
+    "ackedBy": [],
+    "testedBy": [],
+    "seriesAuthors": [
+     "Brandon Wu"
+    ]
+   },
+   "versions": [
+    {
+     "version": "v1",
+     "date": "2026-02-03",
+     "author": "Brandon Wu",
+     "resends": 0,
+     "href": "https://github.com/llvm/llvm-project/pull/179393"
+    }
+   ],
+   "review": {
+    "replies": 7,
+    "people": 4
+   },
+   "earlier": [],
+   "firstPatch": "2026-02-03",
+   "adds": [
+    "Zvdot4a8i"
+   ],
+   "ai": null
+  },
   "0aecddcee980": {
    "commit": {
     "sha": "0aecddcee980",
@@ -12511,6 +12559,13 @@
     "until": null
    }
   },
+  "Zvdot4a8i": {
+   "series": "03bb37060273",
+   "landedWith": [],
+   "experimental": {
+    "until": null
+   }
+  },
   "Zvdota": {
    "series": "7da29bc529d7",
    "landedWith": [],
@@ -13141,6 +13196,60 @@
  },
  "bundles": {},
  "pending": {
+  "Smidctrl": {
+   "title": "[RISCV][MC] Add experimental Smidctrl, Ssidctrl, Smnip, and Ssnip support",
+   "authors": [
+    "Zeyi Xu"
+   ],
+   "versions": [
+    {
+     "version": "v1",
+     "date": "2026-08-22",
+     "author": "Zeyi Xu",
+     "resends": 0,
+     "href": "https://github.com/llvm/llvm-project/pull/218108"
+    }
+   ],
+   "firstPatch": "2026-08-22",
+   "lastPosted": "2026-08-22",
+   "review": {
+    "replies": 2,
+    "people": 2
+   },
+   "earlier": [],
+   "merged": {
+    "commit": "bce20f538caf",
+    "applied": "2026-09-13"
+   },
+   "ai": null
+  },
+  "Smijt": {
+   "title": "[RISCV][MC] Add experimental Smijt, Ssijt, Smehv, and Ssehv support",
+   "authors": [
+    "Zeyi Xu"
+   ],
+   "versions": [
+    {
+     "version": "v1",
+     "date": "2026-08-01",
+     "author": "Zeyi Xu",
+     "resends": 0,
+     "href": "https://github.com/llvm/llvm-project/pull/213431"
+    }
+   ],
+   "firstPatch": "2026-08-01",
+   "lastPosted": "2026-08-01",
+   "review": {
+    "replies": 1,
+    "people": 1
+   },
+   "earlier": [],
+   "merged": {
+    "commit": "c15a90d299f4",
+    "applied": "2026-08-05"
+   },
+   "ai": null
+  },
   "Smpmpdeleg": {
    "title": "[RISCV]Support Sspmp, Sspmpen and Smpmpdeleg Extensions",
    "authors": [

@@ -331,6 +331,14 @@
   "replies": 38,
   "landedWith": []
  },
+ "Smsd": {
+  "pending": {
+   "title": "target/riscv: Implement experimental Smsd extension",
+   "versions": 1,
+   "lastPosted": "2026-12-12",
+   "merged": false
+  }
+ },
  "Smstateen": {
   "release": "8.1",
   "firstPatch": "2022-03-22",
@@ -1104,6 +1112,14 @@
    "Sstvala",
    "Sstvecd"
   ]
+ },
+ "Ziccamoc": {
+  "pending": {
+   "title": "target/riscv: add ziccamoc, gate on zacas",
+   "versions": 1,
+   "lastPosted": "2026-12-22",
+   "merged": false
+  }
  },
  "Ziccif": {
   "release": "9.0",

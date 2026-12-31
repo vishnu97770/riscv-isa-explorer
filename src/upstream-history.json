@@ -11975,13 +11975,27 @@
      "author": "lianfeng.ouyang",
      "resends": 0,
      "href": "https://lore.kernel.org/linux-riscv/20261214073629.3042-1-lianfeng.ouyang@starfivetech.com/"
+    },
+    {
+     "version": "v3",
+     "date": "2026-12-22",
+     "author": "lianfeng.ouyang",
+     "resends": 0,
+     "href": "https://lore.kernel.org/linux-riscv/20261222122507.3572-1-lianfeng.ouyang@starfivetech.com/"
+    },
+    {
+     "version": "v4",
+     "date": "2026-12-30",
+     "author": "lianfeng.ouyang",
+     "resends": 0,
+     "href": "https://lore.kernel.org/linux-riscv/20261230073909.3459-1-lianfeng.ouyang@starfivetech.com/"
     }
    ],
    "firstPatch": "2026-12-08",
-   "lastPosted": "2026-12-14",
+   "lastPosted": "2026-12-30",
    "review": {
-    "replies": 2,
-    "people": 2
+    "replies": 7,
+    "people": 3
    },
    "earlier": [
     {
@@ -11994,32 +12008,7 @@
     }
    ],
    "merged": null,
-   "ai": {
-    "model": "Claude Haiku 5.5",
-    "generated": "2026-12-21",
-    "inputHash": "727dad7e7f031cbf",
-    "summary": "The series adds a common devicetree binding and an EDAC driver that reports errors logged in RISC-V RERI error banks, with the StarFive JHB100 SoC as the first user [1]. Drew Fustini asked that interrupts and interrupt-names be required only for the JHB100, since RERI does not specify how the RAS signals are wired, and that the node name be the generic edac@ [3]. The v2 changes generalise the binding and driver for RERI error banks and cover the issues found by the Sashiko AI review of v1 [1]. Sashiko reported seven potential issues against the v2 driver, including that riscv_reri_probe() ignores the DT clocks and resets, and several counter and record-handling races [2]. The cover letter also says the clocks and resets properties were added to the binding in v2 [1].",
-    "sources": [
-     {
-      "n": 1,
-      "date": "2026-12-14",
-      "from": "lianfeng.ouyang",
-      "url": "https://lore.kernel.org/all/20261214073629.3042-1-lianfeng.ouyang%40starfivetech.com/"
-     },
-     {
-      "n": 2,
-      "date": "2026-12-14",
-      "from": "sashiko-bot@kernel.org",
-      "url": "https://lore.kernel.org/all/sashiko-outbox-268039%40kernel.org/"
-     },
-     {
-      "n": 3,
-      "date": "2026-12-15",
-      "from": "Drew Fustini",
-      "url": "https://lore.kernel.org/all/ayDm34BWgoYMiDqv%40thelio/"
-     }
-    ]
-   }
+   "ai": null
   },
   "Sdtrig": {
    "title": "riscv: support Sdtrig extension hcontext/scontext CSRs",
