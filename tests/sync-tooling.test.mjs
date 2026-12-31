@@ -779,3 +779,41 @@ echo "$0 $*" >> "$CALLS"
   assert.ok(checked >= 6, `expected the reporting workflows, found ${checked}`);
   fs.rmSync(tmp, { recursive: true });
 });
+
+test('a fork collects the upstream history without AWS, and says the summaries were skipped', () => {
+  // The AWS role trusts the official repository alone, so in a fork the sign-in
+  // failed, and the history collected before it was thrown away.
+  const file = path.join(root, '.github', 'workflows', 'sync-upstream-history.yml');
+  const { steps } = parseYaml(fs.readFileSync(file, 'utf8')).jobs.sync;
+  const official = "github.repository == 'riscv/riscv-isa-explorer'";
+  const needsAws = steps.filter((s) =>
+    /aws-actions\/|secrets\.UPSTREAM_/.test(JSON.stringify([s.uses, s.with, s.env])),
+  );
+  assert.deepEqual(
+    needsAws.map((s) => [s.name, s.if]),
+    [
+      ['Sign in to AWS', official],
+      ['Summarise new and changed series', official],
+    ],
+  );
+  // Nothing else depends on the repository, so a fork still collects and checks,
+  // and a failed sign-in still fails the official run.
+  for (const s of steps) assert.ok(!(needsAws.includes(s) && s['continue-on-error']), s.name);
+  const conditional = steps.filter((s) => /github\.repository/.test(s.if ?? ''));
+  const note = conditional.filter((s) => !needsAws.includes(s));
+  assert.deepEqual(
+    note.map((s) => s.if),
+    ["github.repository != 'riscv/riscv-isa-explorer'"],
+  );
+
+  const tmp = fs.mkdtempSync(path.join(tmpdir(), 'no-aws-'));
+  const { status, stdout } = spawnSync('bash', ['-e', '-c', note[0].run], {
+    env: { PATH: process.env.PATH, RUNNER_TEMP: tmp },
+    encoding: 'utf8',
+  });
+  assert.equal(status, 0);
+  assert.match(stdout, /^::notice::.*skipped/m);
+  // The report is what the run summary and the pull request show.
+  assert.match(fs.readFileSync(path.join(tmp, 'report.txt'), 'utf8'), /^AI summaries: skipped/m);
+  fs.rmSync(tmp, { recursive: true });
+});
