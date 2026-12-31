@@ -29,9 +29,10 @@ someone silently. Each release below records its catalogue size.
   old data stayed without a word. Removing or renaming one needs a rule in
   `scripts/udb-discovery-scope.json`, which now lists Smsd, Smsdia, Smgeien and Smijt.
 - **The UDB sync can add extensions the catalogue lacks**, once they are approved in
-  `scripts/udb-discovery-scope.json`. An
-  approved extension that would arrive incomplete stops the sync. See
-  `docs/udb-discovery.md`, and `docs/udb-discovery-demo.md` for a run on a real one.
+  `scripts/udb-discovery-scope.json`. An approved extension that would arrive
+  incomplete stops the sync. See `docs/udb-discovery.md`, and
+  `docs/udb-discovery-demo.md` for a run on a real one. `docs/target-extensions-demo.md`
+  imports Smsd, Smsdia, Smgeien and Smijt into the official data from nothing.
 - **Smijt (Interrupt jump table at Machine level) is in the catalogue**, with its
   `mijt` CSR and the `MIJT_BASE_ALIGNMENT` and `MIJT_SHAMT_LEGAL_VALUES` parameters
   from UDB. `MTVEC_MODES` now offers mode 3, which needs Smijt.
