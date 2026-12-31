@@ -72,6 +72,11 @@ someone silently. Each release below records its catalogue size.
   details and the static pages say "RV32 only". Upstream issue 862 reports the same.
 - **Smijt is listed as version 0.8.0**, not 0.21.0, which is the number of the ACLIC
   release. UDB records a stable specification as 0.8.0, as it does for Smidctrl.
+- **Data from a UDB fork no longer claims to be from official UDB.** Four extensions
+  (Smsd, Smsdia, Smgeien and Smijt) and six parameters named the official commit, which
+  lacks them or has another version. The dependency graph and the parameters now record
+  the official commit and the fork's separately, and each of these records cites the
+  fork. Exported configurations and the pocket guide name both commits.
 - **CSR source links open the file the data came from.** Links for data synced from a
   fork named the official repository, at a commit without that file or with another
   version of it. The UDB sync now compares file contents before it writes a link, and

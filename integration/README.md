@@ -65,7 +65,7 @@ and two of them failed here while another run was using the processor.
 
 | | commit | from |
 |---|---|---|
-| UDB | `e62dde90` | official; the commit this fork's data records |
+| UDB | `e62dde90` | official; the baseline this fork's data records |
 | UDB, for the official Explorer | `50af9180` | official; the commit the official Explorer's data records |
 | UDB fork | `15ca377b` | vishnu97770/riscv-unified-db `main`: the first commit above, and the four extensions |
 | Explorer, official | `2cf9b3ff` | official `main`; the upstream commit this fork was based on when the results were recorded |
@@ -162,8 +162,7 @@ What a clean experimental run does not show:
 
 - **Eight tests skip** that run on official, because the UDB fork is not at the
   pinned commit. The step `explorer-syncs` replaces the most important one: it runs
-  all five syncs on the UDB fork and requires the committed files back, once the
-  fork's commit id is replaced by the official one the data files record.
+  all five syncs on the UDB fork and requires the committed files back.
 - UDB's own test suite (`mise run test`), its lint, and the checks of its other
   configurations are not run.
 - Three tests that need a RISC-V clang skip on every track.
@@ -180,8 +179,8 @@ has the command and the results. It is not a part of the full run or of CI.
 ## Changing a pin
 
 When the UDB fork changes, put its new commit in `UDB_FORK_COMMIT` and run the UDB sync, so
-that the CSR source links name it too; `docs/udb-source-links.md` has the command. A test in
-`tests/pipeline.test.mjs` fails until the two agree. When upstream accepts an extension,
+that the data files name it too; `docs/udb-source-links.md` has the command. Tests in
+`tests/pipeline.test.mjs` and `tests/source-provenance.test.mjs` fail until they agree. When upstream accepts an extension,
 move `UDB_COMMIT` past it. Commit, then record the new results:
 
 ```bash

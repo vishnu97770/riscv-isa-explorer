@@ -174,7 +174,8 @@ Then `npm run sync` and `npm run check`.
   `runtime` option) — every `.jsx` needs `React` in scope even if unused;
   `react/react-in-jsx-scope` is an error. Do not "clean up" that import.
 - Data files carry provenance: every dependency-graph edge needs a citation
-  (`udb`, `isa-manual`, or `clang`); an uncited edge fails `validateGraph`.
+  (`udb`, `udb-fork`, `isa-manual`, `clang` or `spec`); an uncited edge fails
+  `validateGraph`. Data read from a UDB fork cites the fork (`docs/udb-source-links.md`).
 - Pure modules (`marchUtils.js`, `exportUtils.js`) take no React and don't
   import data — the catalog is passed in. Keep it that way.
 - Tests are `node:test` + `assert`, one `*.test.mjs` per concern; no framework.

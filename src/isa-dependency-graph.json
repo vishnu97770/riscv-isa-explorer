@@ -8,6 +8,11 @@
       "branch": "main",
       "path": "spec/std/isa/ext"
     },
+    "udb-fork": {
+      "repo": "vishnu97770/riscv-unified-db",
+      "commit": "15ca377bf36c6d348096739d0d26ba882d259c2c",
+      "path": "spec/std/isa/ext"
+    },
     "isa-manual": {
       "repo": "riscv/riscv-isa-manual",
       "note": "section cited per edge"
@@ -19,6 +24,10 @@
     "spec": {
       "note": "standalone ratified specification; document and section cited per edge"
     }
+  },
+  "generatedFrom": {
+    "repo": "vishnu97770/riscv-unified-db",
+    "commit": "15ca377bf36c6d348096739d0d26ba882d259c2c"
   },
   "nodes": {
     "A": {
@@ -528,17 +537,17 @@
       "requires": [
         {
           "ext": "H",
-          "src": "udb",
+          "src": "udb-fork",
           "ref": "Smgeien.yaml requirements.extension"
         },
         {
           "ext": "Smaia",
-          "src": "udb",
+          "src": "udb-fork",
           "ref": "Smgeien.yaml requirements.extension"
         },
         {
           "ext": "Smsdia",
-          "src": "udb",
+          "src": "udb-fork",
           "ref": "Smgeien.yaml requirements.extension"
         }
       ]
@@ -559,7 +568,7 @@
     },
     "Smijt": {
       "requires": [],
-      "verified": "udb"
+      "verified": "udb-fork"
     },
     "Smmpm": {
       "requires": [
@@ -624,7 +633,7 @@
       "requires": [
         {
           "ext": "Sm",
-          "src": "udb",
+          "src": "udb-fork",
           "ref": "Smsd.yaml requirements.extension"
         }
       ]
@@ -633,7 +642,7 @@
       "requires": [
         {
           "ext": "Smsd",
-          "src": "udb",
+          "src": "udb-fork",
           "ref": "Smsdia.yaml requirements.extension"
         }
       ]

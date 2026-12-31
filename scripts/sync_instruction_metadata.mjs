@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
-import { execFileSync } from 'node:child_process';
+import { attribute, sourceOptions } from './udb-source-links.cjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // The first argument that is not a --flag is the UDB checkout; flags such as
@@ -17,7 +17,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const udbArg = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
 const udbRoot = path.resolve(udbArg || path.join(root, '..', 'riscv-unified-db'));
 const checkOnly = process.argv.includes('--check');
-const revisionArg = process.argv.find((arg) => arg.startsWith('--revision='))?.slice(11);
 const instRoot = path.join(udbRoot, 'spec', 'std', 'isa', 'inst');
 const catalogPath = path.join(root, 'src', 'riscv_extensions.json');
 const outputPath = path.join(root, 'src', 'instruction-metadata.json');
@@ -53,9 +52,14 @@ for (const file of files) {
   byName.set(name, { file, instruction });
 }
 
-const revision = revisionArg
-  ? revisionArg
-  : execFileSync('git', ['-C', udbRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const relativeToUdb = (file) => path.relative(udbRoot, file).split(path.sep).join('/');
+const usedFiles = [...catalogNames]
+  .filter((name) => byName.has(name))
+  .map((name) => relativeToUdb(byName.get(name).file));
+const source = attribute({ root: udbRoot, files: usedFiles, ...sourceOptions(process.argv) });
+if (source.sources.udb.commit === 'unknown') {
+  throw new Error(`${udbRoot} is not a Git checkout; give its commit with --revision=`);
+}
 const metadata = {};
 function extractCompressedFields(encoding) {
   if (!encoding || typeof encoding !== 'object') return null;
@@ -75,9 +79,9 @@ function extractCompressedFields(encoding) {
 }
 
 for (const name of [...catalogNames].sort((a, b) => a.localeCompare(b))) {
-  const source = byName.get(name);
-  if (!source) continue;
-  const { instruction } = source;
+  if (!byName.has(name)) continue;
+  const { file, instruction } = byName.get(name);
+  const from = relativeToUdb(file);
   const encodingFields = extractCompressedFields(instruction.encoding);
   metadata[name] = {
     long_name: instruction.long_name || '',
@@ -90,11 +94,8 @@ for (const name of [...catalogNames].sort((a, b) => a.localeCompare(b))) {
     // Only `true` is a claim (the Zkt/Zvkt lists). `false` and absent both
     // mean "not guaranteed", so absent is not written.
     ...(instruction.data_independent_timing === true ? { data_independent_timing: true } : {}),
-    source: `https://github.com/riscv/riscv-unified-db/blob/${revision}/${path
-      .relative(udbRoot, source.file)
-      .split(path.sep)
-      .join('/')}`,
-    source_revision: revision,
+    source: source.link(from),
+    source_revision: source.sources[source.origin(from)].commit,
   };
 }
 
@@ -109,7 +110,8 @@ if (checkOnly) {
   fs.writeFileSync(outputPath, output);
   const missing = [...catalogNames].filter((name) => !byName.has(name)).sort();
   console.log(
-    `Wrote ${Object.keys(metadata).length} instruction records at UDB ${revision}; ` +
+    `Wrote ${Object.keys(metadata).length} instruction records from ` +
+      `${source.generatedFrom.repo} ${source.generatedFrom.commit}; ` +
       `${missing.length} catalogue mnemonics have no UDB record.`,
   );
   if (missing.length) console.log(`No UDB source: ${missing.join(', ')}`);

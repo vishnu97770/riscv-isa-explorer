@@ -9,6 +9,9 @@
  *   node scripts/seed-dependency-graph.mjs --udb <path-to-udb-checkout>          # write
  *   node scripts/seed-dependency-graph.mjs --udb <path-to-udb-checkout> --check  # diff only
  *
+ * To write from a fork, name both commits (docs/udb-source-links.md):
+ *   --revision=<official commit> --fork=<owner>/<repo>@<commit>
+ *
  * UDB schema note (this cost us once already): extension requirements live in
  * BOTH `requirements:` at the top level and `versions[].requirements:`, and the
  * `extension:` node is either a bare `{name: X}` or a combinator
@@ -21,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
+import { attribute, sourceOptions } from './udb-source-links.cjs';
 
 const args = process.argv.slice(2);
 const udbFlag = args.indexOf('--udb');
@@ -518,11 +522,30 @@ function pickDefault(options) {
   return options.slice().sort()[0];
 }
 
+/**
+ * The source a UDB file is credited to: `udb`, or `udb-fork` when only the fork
+ * has it as it was read. --check compares requirements, not sources.
+ */
+const EXT_PATH = 'spec/std/isa/ext';
+const extFile = (id) => `${EXT_PATH}/${id}.yaml`;
+const { revision, fork } = sourceOptions(args);
+let source = { sources: {}, origin: () => 'udb' };
+if (!checkOnly) {
+  try {
+    source = attribute({ root: udbRoot, files: [...udbKnown].map(extFile), revision, fork });
+  } catch (err) {
+    console.error(`ERROR: ${err.message}\nAborting without writing the graph.`);
+    process.exit(1);
+  }
+}
+const udbSource = (id) => source.origin(extFile(id));
+const isUdb = (src) => src === 'udb' || src === 'udb-fork';
+
 const nodes = {};
 for (const id of catalogIds.slice().sort((a, b) => a.localeCompare(b))) {
   const requires = [];
   for (const dep of udb[id]?.hard ?? []) {
-    requires.push({ ext: dep, src: 'udb', ref: `${id}.yaml requirements.extension` });
+    requires.push({ ext: dep, src: udbSource(id), ref: `${id}.yaml requirements.extension` });
   }
   for (const local of LOCAL_EDGES[id] ?? []) {
     if (requires.some((r) => r.ext === local.ext)) continue; // UDB already covers it
@@ -539,7 +562,7 @@ for (const id of catalogIds.slice().sort((a, b) => a.localeCompare(b))) {
       ...choices.map((options) => ({
         options: options.slice().sort(),
         default: pickDefault(options),
-        src: 'udb',
+        src: udbSource(id),
         ref: `${id}.yaml requirements.extension.anyOf`,
       })),
       ...localChoices.map((choice) => ({ ...choice, options: choice.options.slice().sort() })),
@@ -552,7 +575,7 @@ for (const id of catalogIds.slice().sort((a, b) => a.localeCompare(b))) {
   // dropping them would leave nothing to stop an invalid pairing.
   const conflicts = [];
   for (const dep of udb[id]?.excluded ?? []) {
-    conflicts.push({ ext: dep, src: 'udb', ref: `${id}.yaml requirements … not: ${dep}` });
+    conflicts.push({ ext: dep, src: udbSource(id), ref: `${id}.yaml requirements … not: ${dep}` });
   }
   for (const conflict of CONFLICTS[id] ?? []) {
     if (conflicts.some((c) => c.ext === conflict.ext)) continue;
@@ -578,20 +601,20 @@ for (const id of catalogIds.slice().sort((a, b) => a.localeCompare(b))) {
         ...(i.when.absent?.length ? { absent: i.when.absent } : {}),
         ...(i.when.xlenNot?.length ? { xlenNot: i.when.xlenNot } : {}),
       },
-      src: 'udb',
+      src: udbSource(id),
       ref: `${id}.yaml requirements (conditional)`,
     }));
   }
   if (udb[id]?.params?.length) {
     node.params = udb[id].params.map((prm) => ({
       ...prm,
-      src: 'udb',
+      src: udbSource(id),
       ref: `${id}.yaml requirements … param`,
     }));
   }
 
   if (requires.length === 0 && !node.requiresOneOf && !node.conditionalRequirements) {
-    node.verified = udbKnown.has(id) ? 'udb' : 'none';
+    node.verified = udbKnown.has(id) ? udbSource(id) : 'none';
   }
   nodes[id] = node;
 }
@@ -604,7 +627,7 @@ for (const id of catalogIds.slice().sort((a, b) => a.localeCompare(b))) {
 for (const [id, node] of Object.entries(nodes)) {
   for (const edge of node.requires ?? []) {
     const back = nodes[edge.ext]?.requires?.find((e) => e.ext === id);
-    if (back && edge.src === 'udb' && back.src === 'udb') {
+    if (back && isUdb(edge.src) && isUdb(back.src)) {
       edge.corequisite = true;
       back.corequisite = true;
     }
@@ -627,7 +650,7 @@ while (pending.length) {
   if (nodes[id]) continue;
   const requires = (udb[id]?.hard ?? []).map((dep) => ({
     ext: dep,
-    src: 'udb',
+    src: udbSource(id),
     ref: `${id}.yaml requirements.extension`,
   }));
   const node = { requires, catalogued: false };
@@ -635,12 +658,12 @@ while (pending.length) {
     node.requiresOneOf = udb[id].choices.map((options) => ({
       options: options.slice().sort(),
       default: pickDefault(options),
-      src: 'udb',
+      src: udbSource(id),
       ref: `${id}.yaml requirements.extension.anyOf`,
     }));
   }
   if (requires.length === 0 && !node.requiresOneOf) {
-    node.verified = udbKnown.has(id) ? 'udb' : 'none';
+    node.verified = udbKnown.has(id) ? udbSource(id) : 'none';
   }
   nodes[id] = node;
   collectTargets(node);
@@ -656,8 +679,8 @@ if (!checkOnly) {
   const missing = catalogIds.filter(isNew).flatMap((id) => {
     const { requires, requiresOneOf = [] } = nodes[id];
     const fromUdb = [
-      ...requires.filter((edge) => edge.src === 'udb').map((edge) => edge.ext),
-      ...requiresOneOf.filter((c) => c.src === 'udb').flatMap((c) => c.options),
+      ...requires.filter((edge) => isUdb(edge.src)).map((edge) => edge.ext),
+      ...requiresOneOf.filter((c) => isUdb(c.src)).flatMap((c) => c.options),
     ];
     return fromUdb.filter((ext) => !udbKnown.has(ext)).map((ext) => [id, ext]);
   });
@@ -677,7 +700,13 @@ const graph = {
     'Reconcile against upstream with scripts/seed-dependency-graph.mjs --check.',
   version: 1,
   sources: {
-    udb: { repo: 'riscv/riscv-unified-db', commit, branch, path: 'spec/std/isa/ext' },
+    // The official baseline. --revision names a commit of its main branch, which
+    // a shallow checkout, or one of a fork, cannot confirm.
+    udb: { ...source.sources.udb, branch: revision ? 'main' : branch, path: EXT_PATH },
+    // Only what the official commit lacks, or has in another version, cites this.
+    ...(source.sources['udb-fork']
+      ? { 'udb-fork': { ...source.sources['udb-fork'], path: EXT_PATH } }
+      : {}),
     'isa-manual': { repo: 'riscv/riscv-isa-manual', note: 'section cited per edge' },
     // Edges carry src: 'clang' where neither UDB nor the manual states the
     // relation outright and the toolchain's own implication is the backing —
@@ -693,6 +722,8 @@ const graph = {
     // cited per edge because there is no single repository to name.
     spec: { note: 'standalone ratified specification; document and section cited per edge' },
   },
+  // The checkout that was read.
+  generatedFrom: source.generatedFrom,
   // Sorted so a regeneration produces a reviewable diff rather than a reshuffle.
   nodes: Object.fromEntries(
     Object.keys(nodes)
