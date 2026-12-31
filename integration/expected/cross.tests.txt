@@ -1,5 +1,7 @@
 FAIL  a CSR carries a fields map iff UDB defines that CSR
 FAIL  every referenced CSR field matches UDB (wrong bits, marker, normalised value, or reorder)
+FAIL  extensions UDB does not carry stay on the watchlist, and leave it once UDB does
+FAIL  the UDB sync captures the extension version, when a UDB checkout is available
 FAIL  the UDB-derived files regenerate byte for byte from the pinned commit
 FAIL  the graph matches upstream, when a UDB checkout is available
 SKIP  a repeat sync from the experimental UDB changes nothing, and keeps curated text  [UDB checkout has no Smsd, Smsdia, Smgeien, Smijt]

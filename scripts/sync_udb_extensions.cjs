@@ -32,7 +32,7 @@ const path = require('path');
 const YAML = require('yaml');
 const { manualVersions, pickVersion, reconcileStatus } = require('./udb-status.cjs');
 const { sourceLinks, sourceOptions } = require('./udb-source-links.cjs');
-const { planDiscovery, uncataloguedFiles } = require('./udb-discovery.cjs');
+const { csrProblems, planDiscovery, uncataloguedFiles } = require('./udb-discovery.cjs');
 const { EXTENSION_ALIASES, UPSTREAM_PHANTOM_EXTENSIONS } = require('./check-udb-completeness.mjs');
 
 const workspaceRoot = process.cwd();
@@ -393,11 +393,14 @@ const manualStatus = fs.existsSync(manualStatusPath)
 //
 // Runs before entryIndex is built, so every pass below treats a new entry like
 // any other. The rules, and why being in UDB is not enough, are in
-// scripts/udb-discovery.cjs. Only files not named after a catalogue entry are
-// read, so a broken file is not counted here and again in pass 1c.
+// scripts/udb-discovery.cjs. The same step checks the approved extensions that
+// arrived earlier. Other files named after a catalogue entry are not read here,
+// so a broken one is not counted twice.
 const scopePath = path.join(workspaceRoot, 'scripts', 'udb-discovery-scope.json');
+// A workspace without the list (the tests' fixtures) approves nothing.
+const scope = fs.existsSync(scopePath) ? JSON.parse(fs.readFileSync(scopePath, 'utf8')) : {};
 const discovery = planDiscovery({
-  files: uncataloguedFiles(fs.readdirSync(UDB_EXT_DIR), catalog).map((file) => {
+  files: uncataloguedFiles(fs.readdirSync(UDB_EXT_DIR), catalog, scope).map((file) => {
     try {
       return { file, doc: YAML.parse(fs.readFileSync(path.join(UDB_EXT_DIR, file), 'utf8')) };
     } catch (err) {
@@ -405,8 +408,7 @@ const discovery = planDiscovery({
       return { file, error: err.message };
     }
   }),
-  // A workspace without the list (the tests' fixtures) approves nothing.
-  scope: fs.existsSync(scopePath) ? JSON.parse(fs.readFileSync(scopePath, 'utf8')) : {},
+  scope,
   catalogue: catalog,
   excluded: {
     ...Object.fromEntries(
@@ -423,11 +425,35 @@ if (discovery.errors.length) {
   process.exit(1);
 }
 for (const { category, entry } of discovery.additions) catalog[category].push(entry);
+const catalogued = (id) =>
+  Object.values(catalog)
+    .filter(Array.isArray)
+    .flat()
+    .find((entry) => entry.id === id);
+for (const { from, to, doc } of discovery.renames) {
+  const entry = catalogued(from);
+  if (entry.name === from) entry.name = to;
+  entry.id = to;
+  // `short` and `desc` start as a copy of UDB's long name. Words a person wrote stay.
+  const longName = doc.long_name.replace(/\s+/g, ' ').trim();
+  for (const field of ['short', 'desc']) {
+    if (entry[field] === entry.long_name) entry[field] = longName;
+  }
+  entry.long_name = longName;
+}
+for (const { id } of discovery.removals) {
+  for (const entries of Object.values(catalog).filter(Array.isArray)) {
+    const at = entries.findIndex((entry) => entry.id.toLowerCase() === id.toLowerCase());
+    if (at !== -1) entries.splice(at, 1);
+  }
+}
 
 console.log('Discovery: ' + discovery.additions.length + ' extension(s) added from UDB');
 for (const { category, entry } of discovery.additions) {
   console.log('  added ' + entry.id + ' to ' + category);
 }
+for (const { from, to } of discovery.renames) console.log('  renamed ' + from + ' to ' + to);
+for (const { id, reason } of discovery.removals) console.log('  removed ' + id + ': ' + reason);
 for (const { id, reason } of discovery.refused) console.log('  not added, ' + id + ': ' + reason);
 if (discovery.unlisted.length) {
   console.log('  in UDB, not on the approved list:');
@@ -435,7 +461,8 @@ if (discovery.unlisted.length) {
     console.log('    ' + id + ' (' + state + ' ' + version + ')');
   }
 }
-// Someone approved these, so leaving one out must not look like a finished sync.
+// Someone approved these, so leaving one out, or keeping one that UDB no longer
+// backs, must not look like a finished sync.
 if (discovery.refused.length) {
   for (const { id, reason } of discovery.refused) console.error('ERROR: ' + id + ': ' + reason);
   console.error('Fix scripts/udb-discovery-scope.json or UDB. Aborting without writing.');
@@ -511,7 +538,7 @@ console.log('Supervisor extensions without structured data: ' + gaps.length);
 console.log('Checking UDB at: ' + udbRoot);
 console.log('');
 
-let updated = discovery.additions.length;
+let updated = discovery.additions.length + discovery.renames.length + discovery.removals.length;
 let versionsWritten = 0;
 const stillMissing = [];
 const newlyPopulated = [];
@@ -799,6 +826,28 @@ if (discovery.additions.length && unreadableCsrs.length) {
   process.exit(1);
 }
 
+// The passes below keep a CSR that UDB no longer has, which is right for one a
+// person wrote. An approved extension's CSRs come from UDB, so losing one stops.
+const csrErrors = [];
+const csrsToCheck = [];
+const approved = new Map(Object.entries(scope).map(([id, rule]) => [id.toLowerCase(), rule]));
+for (const [id, loc] of entryIndex) {
+  const rule = approved.get(id.toLowerCase());
+  if (!rule) continue;
+  const had = Object.keys(loc.entries[loc.index].csrs ?? {});
+  const { errors, toCheck } = csrProblems(rule, had, Object.keys(csrIndex.get(id) ?? {}));
+  csrErrors.push(...errors.map((line) => id + ': ' + line));
+  csrsToCheck.push(...toCheck.map((line) => id + ': ' + line));
+}
+if (csrErrors.length) {
+  for (const line of csrErrors) console.error('ERROR: ' + line);
+  for (const file of unreadableCsrs) console.error('  could not read a CSR from ' + file);
+  console.error(
+    'Fix UDB, or change the approved list and the catalogue entry. Aborting without writing.',
+  );
+  process.exit(1);
+}
+
 let csrsAdded = 0;
 let extsGainedCsrs = 0;
 for (const [id, found] of csrIndex) {
@@ -924,12 +973,18 @@ if (csrsWithoutFields.length) {
 }
 
 // Not errors: UDB may be right. But nothing here can tell, so a person should look.
-const toCheck = discovery.additions.flatMap(({ entry }) => [
-  ...(entry.state === 'ratified' && !entry.ratification_date
-    ? [entry.id + ': ratified, but UDB gives no ratification date']
-    : []),
-  ...(entry.csrs ? [] : [entry.id + ': no CSRs found']),
-]);
+const toCheck = discovery.renames.map(
+  ({ from, to }) =>
+    to + ': for old links, add ' + from + ' to RENAMED_EXTENSION_IDS in src/permalinks.js',
+);
+toCheck.push(...csrsToCheck);
+const declaresNoCsrs = (id) => approved.get(id.toLowerCase())?.csrs?.length === 0;
+for (const { entry } of discovery.additions) {
+  if (entry.state === 'ratified' && !entry.ratification_date) {
+    toCheck.push(entry.id + ': ratified, but UDB gives no ratification date');
+  }
+  if (!entry.csrs && !declaresNoCsrs(entry.id)) toCheck.push(entry.id + ': no CSRs found');
+}
 if (toCheck.length) {
   console.log('');
   console.log('Check by hand:');

@@ -445,9 +445,11 @@ test('a new extension that requires one UDB does not have stops the seeder', (t)
   }
 });
 
-test('an extension already in the graph does not stop the seeder', (t) => {
+test('an extension in the graph that nobody approved does not stop the seeder', (t) => {
+  // An approved one does: tests/udb-lifecycle.test.mjs.
   const workspace = fixture(t);
   workspace.syncAll();
+  fs.writeFileSync(path.join(workspace.dir, 'scripts/udb-discovery-scope.json'), '{}');
   const zfoo = ext('Zfoo', { requirements: { extension: { name: 'Zgone' } } });
   const target = path.join(workspace.dir, 'udb/spec/std/isa/ext/Zfoo.yaml');
   fs.writeFileSync(target, YAML.stringify(zfoo));

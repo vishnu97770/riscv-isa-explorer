@@ -6,8 +6,8 @@ and what it does when an import cannot be complete.
 The extension is **Ssqosid** (Quality-of-Service Identifiers). It is ratified, and
 official riscv-unified-db (UDB) has it, so nothing here proposes or claims a new
 extension. The catalogue has it too: the demo removes it from a copy, imports it
-again, and compares the result with the committed data. The approved list in this
-repository stays empty.
+again, and compares the result with the committed data. The copy has its
+own approved list, with only Ssqosid on it.
 
 ## Run it
 
@@ -80,7 +80,7 @@ Every result is as expected.
 - **Some text stays basic.** `short` and `desc` are UDB's `long_name`, `use` is empty,
   and the link is UDB's. The committed entry has better ones, written by a person.
 - **Instructions are not imported**; Ssqosid has none.
-- **A missing CSR file is only listed.** UDB does not say how many CSRs an extension
-  should have.
+- **A missing CSR file is only listed**, because the demo's rule has no `csrs`. With it,
+  the sync stops ([udb-discovery.md](udb-discovery.md)).
 - **The parameter sync does not depend on the approved list.** It copies every UDB
   parameter, so it restores these three with or without the import.

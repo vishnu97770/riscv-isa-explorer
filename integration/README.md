@@ -153,6 +153,8 @@ What `cross` shows about this fork:
 
 - **Four tests fail**, because UDB does not define the CSRs and CSR fields of Smsdia,
   Smgeien and Smijt, or the requirements of Smsd, Smsdia and Smgeien. The repeated-sync test skips.
+  Since that run there are six: two tests run the extension sync, which now refuses a UDB
+  without the approved extensions ([udb-discovery.md](../docs/udb-discovery.md)).
 - **The effect is wider than four extensions.** The fork's `MTVEC_MODES` accepts mode
   3, which only Smijt defines. 38 configurations that turn every option on get it, 34
   of them without Smgeien or Smijt, and 8 are standard profiles. Official UDB rejects
