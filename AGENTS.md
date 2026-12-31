@@ -433,6 +433,8 @@ Then `npm run sync` and `npm run check`.
   run as `summary-transcripts`: check summaries against that (#832). The weekly
   workflow signs in through GitHub OIDC to a role that may only call that model
   through the explorer's inference profile; both ARNs are repository secrets.
+  A fork cannot sign in: it still collects the history, and its run reports the
+  summaries as skipped.
   The dialog's Ask AI question is about the extension and its family, never the
   thread (`historyQuestion`).
   QEMU's history (#700) is collected the same way by

@@ -128,7 +128,16 @@ jobs:
           git checkout -- src/upstream-history-llvm.json src/upstream-history-llvm-index.json
           echo "LLVM: skipped (clone or collection failed)" | tee -a "$RUNNER_TEMP/report.txt"
 
+      # Only the official repository can use the AWS role. A fork keeps the
+      # history it collected, and the summaries already in the data.
+      - name: Note skipped AI summaries
+        if: github.repository != 'riscv/riscv-isa-explorer'
+        run: |
+          echo "::notice::AI summaries were skipped: only the official repository can sign in to AWS."
+          echo "AI summaries: skipped (only the official repository can sign in to AWS)" | tee -a "$RUNNER_TEMP/report.txt"
+
       - name: Sign in to AWS
+        if: github.repository == 'riscv/riscv-isa-explorer'
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.UPSTREAM_HISTORY_ROLE_ARN }}
@@ -136,6 +145,7 @@ jobs:
           aws-region: us-east-1
 
       - name: Summarise new and changed series
+        if: github.repository == 'riscv/riscv-isa-explorer'
         env:
           UPSTREAM_MODEL: ${{ secrets.UPSTREAM_MODEL_ARN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
