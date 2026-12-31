@@ -464,6 +464,56 @@ const CONFLICTS = {
     { ext: 'RV64E', ref: 'Zilsd v1.0 — Zilsd is defined only for RV32' },
     { ext: 'RV128I', ref: 'Zilsd v1.0 — Zilsd is defined only for RV32' },
   ],
+  Sv39: [
+    {
+      ext: 'RV32I',
+      ref: 'Vol.II Supervisor-Level ISA (Sv39): Sv39 is a virtual-memory system for SXLEN=64',
+    },
+    {
+      ext: 'RV32E',
+      ref: 'Vol.II Supervisor-Level ISA (Sv39): Sv39 is a virtual-memory system for SXLEN=64',
+    },
+  ],
+  Smmpm: [
+    {
+      ext: 'RV32I',
+      ref: 'Vol.II Pointer Masking Extensions (Smmpm): pointer masking only applies to RV64',
+    },
+    {
+      ext: 'RV32E',
+      ref: 'Vol.II Pointer Masking Extensions (Smmpm): pointer masking only applies to RV64',
+    },
+  ],
+  Smnpm: [
+    {
+      ext: 'RV32I',
+      ref: 'Vol.II Pointer Masking Extensions (Smnpm): pointer masking only applies to RV64',
+    },
+    {
+      ext: 'RV32E',
+      ref: 'Vol.II Pointer Masking Extensions (Smnpm): pointer masking only applies to RV64',
+    },
+  ],
+  Ssnpm: [
+    {
+      ext: 'RV32I',
+      ref: 'Vol.II Pointer Masking Extensions (Ssnpm): pointer masking only applies to RV64',
+    },
+    {
+      ext: 'RV32E',
+      ref: 'Vol.II Pointer Masking Extensions (Ssnpm): pointer masking only applies to RV64',
+    },
+  ],
+  Ssu64xl: [
+    {
+      ext: 'RV32I',
+      ref: 'Vol.II Ssu64xl Extension: Ssu64xl requires UXLEN=64 support',
+    },
+    {
+      ext: 'RV32E',
+      ref: 'Vol.II Ssu64xl Extension: Ssu64xl requires UXLEN=64 support',
+    },
+  ],
 };
 
 // Zvl*b states a minimum vector-register length; it is not a standalone vector
@@ -764,16 +814,51 @@ if (checkOnly) {
   const summarize = (node) => {
     const hard = (node?.requires ?? []).map((r) => r.ext).sort();
     const choices = (node?.requiresOneOf ?? [])
-      .map((c) => `one-of(${c.options.slice().sort().join('|')})`)
+      .map((c) => {
+        const parts = [c.options.slice().sort().join('|')];
+        if (c.default !== undefined) parts.push(`default=${c.default}`);
+        if (c.auto !== undefined) parts.push(`auto=${c.auto}`);
+        return `one-of(${parts.join(' ')})`;
+      })
       .sort();
-    return [...hard, ...choices].join(',');
+    const conditional = (node?.requiresWhen ?? [])
+      .map((edge) => ({
+        ext: edge.ext,
+        present: [...new Set(edge.when?.present ?? [])].sort(),
+        absent: [...new Set(edge.when?.absent ?? [])].sort(),
+        xlenNot: [...new Set(edge.when?.xlenNot ?? [])].sort((a, b) => a - b),
+      }))
+      .filter(
+        (edge, i, edges) =>
+          edges.findIndex((candidate) => JSON.stringify(candidate) === JSON.stringify(edge)) === i,
+      )
+      .sort((a, b) => {
+        const left = JSON.stringify(a);
+        const right = JSON.stringify(b);
+        return left < right ? -1 : left > right ? 1 : 0;
+      });
+    const conditionalDependencies = conditional.map((edge) => {
+      const when = [
+        ...edge.present,
+        ...edge.absent.map((extension) => `not ${extension}`),
+        ...edge.xlenNot.map((xlen) => `XLEN != ${xlen}`),
+      ];
+      return `${edge.ext} when ${when.join(' and ')}`;
+    });
+    const conflicts = (node?.conflicts ?? []).map((edge) => `conflicts with ${edge.ext}`).sort();
+    const params = (node?.params ?? [])
+      .map((p) => `${p.name} ${p.kind} ${JSON.stringify(p.value)}`)
+      .sort();
+    const parts = [...hard, ...choices, ...conditionalDependencies, ...conflicts, ...params];
+    if (node?.conditionalRequirements) parts.push('conditionalRequirements');
+    return parts.join(',') || '-';
   };
   const drift = [];
   for (const id of [...new Set([...Object.keys(nodes), ...Object.keys(committed)])].sort()) {
     const mine = summarize(committed[id]);
     const theirs = summarize(nodes[id]);
     if (mine !== theirs)
-      drift.push(`  ${id}: committed [${mine || '-'}] vs upstream [${theirs || '-'}]`);
+      drift.push(`  ${id}: committed [${mine}] vs upstream [${theirs}]`);
   }
   // Name the branch on every outcome. Without it a drift report is ambiguous
   // between "this repo is stale" and "you are pointed at a feature branch".

@@ -3466,6 +3466,42 @@
           "match": "0x2001",
           "mask": "0xe003"
         },
+        "C.SLLI.RV32": {
+          "encoding": "----------------0000----------10",
+          "variable_fields": [
+            "rd_rs1_n0",
+            "c_nzuimm6lo"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x2",
+          "mask": "0xf003"
+        },
+        "C.SRAI.RV32": {
+          "encoding": "----------------100001--------01",
+          "variable_fields": [
+            "rd_rs1_p",
+            "c_nzuimm5"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x8401",
+          "mask": "0xfc03"
+        },
+        "C.SRLI.RV32": {
+          "encoding": "----------------100000--------01",
+          "variable_fields": [
+            "rd_rs1_p",
+            "c_nzuimm5"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x8001",
+          "mask": "0xfc03"
+        },
         "C.ADDIW": {
           "encoding": "----------------001-----------01",
           "variable_fields": [
@@ -4778,7 +4814,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/F/fcsr.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/F/fcsr.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "F"
+            }
+          }
         },
         "fflags": {
           "address": "0x1",
@@ -4812,7 +4853,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/F/fflags.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/F/fflags.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "F"
+            }
+          }
         },
         "frm": {
           "address": "0x2",
@@ -4826,7 +4872,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/F/frm.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/F/frm.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "F"
+            }
+          }
         }
       },
       "state": "ratified",
@@ -5065,7 +5116,19 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hcontext.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hcontext.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sdtrig"
+                },
+                {
+                  "name": "H"
+                }
+              ]
+            }
+          }
         },
         "hcounteren": {
           "address": "0x606",
@@ -5244,7 +5307,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hcounteren.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hcounteren.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hedeleg": {
           "address": "0x602",
@@ -5387,7 +5455,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hedeleg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hedeleg.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hedelegh": {
           "address": "0x612",
@@ -5501,7 +5574,20 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/henvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/henvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "H"
+                }
+              ]
+            }
+          }
         },
         "henvcfgh": {
           "address": "0x61a",
@@ -5593,7 +5679,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hgatp.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hgatp.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hstateen0": {
           "address": "0x60c",
@@ -5697,7 +5788,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen0h": {
           "address": "0x61c",
@@ -5817,7 +5923,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen1.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen1.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen1h": {
           "address": "0x61d",
@@ -5867,7 +5988,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen2.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen2h": {
           "address": "0x61e",
@@ -5917,7 +6053,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen3.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen3h": {
           "address": "0x61f",
@@ -6025,7 +6176,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstatus.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstatus.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "htimedelta": {
           "address": "0x605",
@@ -6039,7 +6195,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/htimedelta.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/htimedelta.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "htimedeltah": {
           "address": "0x615",
@@ -6082,11 +6243,16 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/htinst.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/htinst.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "htval": {
           "address": "0x643",
-          "priv_mode": "M",
+          "priv_mode": "S",
           "length": "MXLEN",
           "desc": "Hypervisor Trap Value Register",
           "fields": {
@@ -6099,7 +6265,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/htval.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/htval.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "mtinst": {
           "address": "0x34a",
@@ -6116,7 +6287,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/mtinst.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/mtinst.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "mtval2": {
           "address": "0x34b",
@@ -6133,7 +6309,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/mtval2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/mtval2.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vsatp": {
           "address": "0x280",
@@ -6166,7 +6347,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/vsatp.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/vsatp.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vscause": {
           "address": "0x242",
@@ -6191,7 +6377,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vscause.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vscause.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vsepc": {
           "address": "0x241",
@@ -6208,7 +6399,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vsepc.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vsepc.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vsstatus": {
           "address": "0x200",
@@ -6318,11 +6514,16 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vsstatus.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vsstatus.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vstval": {
           "address": "0x243",
-          "priv_mode": "S",
+          "priv_mode": "VS",
           "length": "MXLEN",
           "desc": "Virtual supervisor Trap Value",
           "fields": {
@@ -6335,13 +6536,18 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vstval.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vstval.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vstvec": {
           "address": "0x205",
-          "priv_mode": "S",
+          "priv_mode": "VS",
           "length": "MXLEN",
-          "desc": "Supervisor Trap Vector",
+          "desc": "Virtual Supervisor Trap Vector",
           "fields": {
             "BASE": {
               "bits": {
@@ -6357,7 +6563,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vstvec.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/vstvec.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hgeie": {
           "address": "0x607",
@@ -6374,7 +6585,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hgeie.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hgeie.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hgeip": {
           "address": "0xe12",
@@ -6391,7 +6607,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hgeip.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hgeip.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hideleg": {
           "address": "0x603",
@@ -6445,7 +6666,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hideleg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hideleg.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hie": {
           "address": "0x604",
@@ -6474,7 +6700,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hie.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hie.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hip": {
           "address": "0x644",
@@ -6503,7 +6734,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hip.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hip.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "hvip": {
           "address": "0x645",
@@ -6527,7 +6763,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hvip.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/hvip.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vsctrctl": {
           "address": "0x24e",
@@ -6641,7 +6882,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/vsctrctl.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/vsctrctl.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Ssctr"
+                },
+                {
+                  "name": "H"
+                }
+              ]
+            }
+          }
         },
         "vsie": {
           "address": "0x204",
@@ -6670,7 +6923,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/vsie.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/vsie.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vsip": {
           "address": "0x244",
@@ -6704,7 +6962,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/vsip.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/vsip.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vsireg": {
           "address": "0x251",
@@ -6721,7 +6984,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg2": {
           "address": "0x252",
@@ -6738,7 +7020,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg2.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg3": {
           "address": "0x253",
@@ -6755,7 +7056,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg3.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg4": {
           "address": "0x255",
@@ -6772,7 +7092,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg4.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg5": {
           "address": "0x256",
@@ -6789,7 +7128,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg5.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg6": {
           "address": "0x257",
@@ -6806,7 +7164,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg6.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsiselect": {
           "address": "0x250",
@@ -6823,7 +7200,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsiselect.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsiselect.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsscratch": {
           "address": "0x240",
@@ -6840,7 +7236,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/vsscratch.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/vsscratch.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "vstimecmp": {
           "address": "0x24d",
@@ -6854,7 +7255,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Sstc/vstimecmp.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Sstc/vstimecmp.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Sstc"
+                }
+              ]
+            }
+          }
         },
         "vstimecmph": {
           "address": "0x25d",
@@ -7715,7 +8128,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/medeleg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/medeleg.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "medelegh": {
           "address": "0x312",
@@ -7835,7 +8253,29 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mideleg.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mideleg.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Sm",
+                  "version": "<= 1.9.1"
+                },
+                {
+                  "allOf": [
+                    {
+                      "name": "S",
+                      "version": "> 1.9.1"
+                    },
+                    {
+                      "name": "Sm",
+                      "version": "> 1.9.1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "mscontext": {
           "address": "0x7aa",
@@ -7852,7 +8292,19 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mscontext.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mscontext.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sdtrig"
+                },
+                {
+                  "name": "S"
+                }
+              ]
+            }
+          }
         },
         "satp": {
           "address": "0x180",
@@ -7885,7 +8337,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/satp.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/satp.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "scause": {
           "address": "0x142",
@@ -7910,7 +8367,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/scause.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/scause.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "scontext": {
           "address": "0x5a8",
@@ -8273,7 +8735,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/S/scounteren.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/S/scounteren.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "senvcfg": {
           "address": "0x10a",
@@ -8347,7 +8814,20 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/senvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/senvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "S",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "U"
+                }
+              ]
+            }
+          }
         },
         "sepc": {
           "address": "0x141",
@@ -8364,7 +8844,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sepc.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sepc.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "sie": {
           "address": "0x104",
@@ -8408,7 +8893,12 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/sie.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/sie.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "sip": {
           "address": "0x144",
@@ -8467,7 +8957,12 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/sip.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/sip.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "sscratch": {
           "address": "0x140",
@@ -8484,7 +8979,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sscratch.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sscratch.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "sstatus": {
           "address": "0x100",
@@ -8589,7 +9089,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstatus.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstatus.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "stval": {
           "address": "0x143",
@@ -8606,7 +9111,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/stval.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/stval.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         },
         "stvec": {
           "address": "0x105",
@@ -8628,7 +9138,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/stvec.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/stvec.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "S"
+            }
+          }
         }
       },
       "state": "ratified",
@@ -8813,7 +9328,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/I/mcounteren.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/I/mcounteren.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "U"
+            }
+          }
         },
         "menvcfg": {
           "address": "0x30a",
@@ -8917,7 +9437,20 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "U"
+                }
+              ]
+            }
+          }
         },
         "menvcfgh": {
           "address": "0x31a",
@@ -9060,7 +9593,20 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/senvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/senvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "S",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "U"
+                }
+              ]
+            }
+          }
         }
       },
       "state": "ratified",
@@ -17642,7 +18188,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vcsr.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vcsr.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zvl32b"
+            }
+          }
         },
         "vl": {
           "address": "0xc20",
@@ -17659,7 +18210,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vl.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vl.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zvl32b"
+            }
+          }
         },
         "vlenb": {
           "address": "0xc22",
@@ -17676,7 +18232,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vlenb.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vlenb.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zvl32b"
+            }
+          }
         },
         "vstart": {
           "address": "0x8",
@@ -17693,7 +18254,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vstart.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vstart.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zvl32b"
+            }
+          }
         },
         "vtype": {
           "address": "0xc21",
@@ -17740,7 +18306,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vtype.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vtype.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zvl32b"
+            }
+          }
         },
         "vxrm": {
           "address": "0xa",
@@ -17757,7 +18328,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vxrm.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vxrm.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zvl32b"
+            }
+          }
         },
         "vxsat": {
           "address": "0x9",
@@ -17774,7 +18350,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vxsat.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/V/vxsat.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zvl32b"
+            }
+          }
         }
       },
       "state": "ratified",
@@ -17906,7 +18487,20 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/henvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/H/henvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "H"
+                }
+              ]
+            }
+          }
         },
         "henvcfgh": {
           "address": "0x61a",
@@ -17982,7 +18576,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/marchid.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/marchid.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mcause": {
           "address": "0x342",
@@ -18007,7 +18606,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mcause.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mcause.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mconfigptr": {
           "address": "0xf15",
@@ -18024,7 +18628,13 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mconfigptr.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mconfigptr.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm",
+              "version": ">=1.12"
+            }
+          }
         },
         "mcountinhibit": {
           "address": "0x320",
@@ -18217,7 +18827,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mcycle.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mcycle.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mcycleh": {
           "address": "0xb80",
@@ -18347,7 +18962,20 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "U"
+                }
+              ]
+            }
+          }
         },
         "menvcfgh": {
           "address": "0x31a",
@@ -18433,7 +19061,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mepc.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mepc.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhartid": {
           "address": "0xf14",
@@ -18450,7 +19083,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mhartid.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mhartid.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter10": {
           "address": "0xb0a",
@@ -18464,7 +19102,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter10.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter10.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter10h": {
           "address": "0xb8a",
@@ -18504,7 +19147,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter11.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter11.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter11h": {
           "address": "0xb8b",
@@ -18544,7 +19192,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter12.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter12.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter12h": {
           "address": "0xb8c",
@@ -18584,7 +19237,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter13.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter13.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter13h": {
           "address": "0xb8d",
@@ -18624,7 +19282,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter14.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter14.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter14h": {
           "address": "0xb8e",
@@ -18664,7 +19327,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter15.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter15.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter15h": {
           "address": "0xb8f",
@@ -18704,7 +19372,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter16.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter16.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter16h": {
           "address": "0xb90",
@@ -18744,7 +19417,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter17.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter17.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter17h": {
           "address": "0xb91",
@@ -18784,7 +19462,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter18.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter18.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter18h": {
           "address": "0xb92",
@@ -18824,7 +19507,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter19.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter19.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter19h": {
           "address": "0xb93",
@@ -18864,7 +19552,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter20.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter20.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter20h": {
           "address": "0xb94",
@@ -18904,7 +19597,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter21.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter21.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter21h": {
           "address": "0xb95",
@@ -18944,7 +19642,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter22.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter22.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter22h": {
           "address": "0xb96",
@@ -18984,7 +19687,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter23.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter23.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter23h": {
           "address": "0xb97",
@@ -19024,7 +19732,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter24.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter24.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter24h": {
           "address": "0xb98",
@@ -19064,7 +19777,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter25.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter25.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter25h": {
           "address": "0xb99",
@@ -19104,7 +19822,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter26.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter26.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter26h": {
           "address": "0xb9a",
@@ -19144,7 +19867,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter27.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter27.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter27h": {
           "address": "0xb9b",
@@ -19184,7 +19912,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter28.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter28.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter28h": {
           "address": "0xb9c",
@@ -19224,7 +19957,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter29.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter29.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter29h": {
           "address": "0xb9d",
@@ -19264,7 +20002,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter3.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter30": {
           "address": "0xb1e",
@@ -19278,7 +20021,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter30.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter30.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter30h": {
           "address": "0xb9e",
@@ -19318,7 +20066,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter31.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter31.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter31h": {
           "address": "0xb9f",
@@ -19384,7 +20137,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter4.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter4h": {
           "address": "0xb84",
@@ -19424,7 +20182,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter5.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter5h": {
           "address": "0xb85",
@@ -19464,7 +20227,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter6.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter6h": {
           "address": "0xb86",
@@ -19504,7 +20272,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter7.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter7.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter7h": {
           "address": "0xb87",
@@ -19544,7 +20317,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter8.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter8.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter8h": {
           "address": "0xb88",
@@ -19584,7 +20362,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter9.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmcounter9.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmcounter9h": {
           "address": "0xb89",
@@ -19712,7 +20495,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent10.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent10.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent10h": {
           "address": "0x72a",
@@ -19905,7 +20693,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent11.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent11.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent11h": {
           "address": "0x72b",
@@ -20098,7 +20891,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent12.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent12.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent12h": {
           "address": "0x72c",
@@ -20291,7 +21089,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent13.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent13.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent13h": {
           "address": "0x72d",
@@ -20484,7 +21287,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent14.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent14.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent14h": {
           "address": "0x72e",
@@ -20677,7 +21485,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent15.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent15.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent15h": {
           "address": "0x72f",
@@ -20870,7 +21683,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent16.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent16.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent16h": {
           "address": "0x730",
@@ -21063,7 +21881,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent17.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent17.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent17h": {
           "address": "0x731",
@@ -21256,7 +22079,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent18.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent18.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent18h": {
           "address": "0x732",
@@ -21449,7 +22277,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent19.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent19.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent19h": {
           "address": "0x733",
@@ -21642,7 +22475,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent20.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent20.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent20h": {
           "address": "0x734",
@@ -21835,7 +22673,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent21.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent21.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent21h": {
           "address": "0x735",
@@ -22028,7 +22871,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent22.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent22.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent22h": {
           "address": "0x736",
@@ -22221,7 +23069,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent23.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent23.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent23h": {
           "address": "0x737",
@@ -22414,7 +23267,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent24.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent24.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent24h": {
           "address": "0x738",
@@ -22607,7 +23465,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent25.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent25.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent25h": {
           "address": "0x739",
@@ -22800,7 +23663,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent26.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent26.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent26h": {
           "address": "0x73a",
@@ -22993,7 +23861,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent27.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent27.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent27h": {
           "address": "0x73b",
@@ -23186,7 +24059,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent28.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent28.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent28h": {
           "address": "0x73c",
@@ -23379,7 +24257,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent29.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent29.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent29h": {
           "address": "0x73d",
@@ -23572,7 +24455,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent3.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent30": {
           "address": "0x33e",
@@ -23674,7 +24562,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent30.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent30.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent30h": {
           "address": "0x73e",
@@ -23867,7 +24760,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent31.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent31.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent31h": {
           "address": "0x73f",
@@ -24151,7 +25049,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent4.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent4h": {
           "address": "0x724",
@@ -24344,7 +25247,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent5.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent5h": {
           "address": "0x725",
@@ -24537,7 +25445,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent6.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent6h": {
           "address": "0x726",
@@ -24730,7 +25643,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent7.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent7.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent7h": {
           "address": "0x727",
@@ -24923,7 +25841,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent8.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent8.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent8h": {
           "address": "0x728",
@@ -25116,7 +26039,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent9.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/mhpmevent9.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mhpmevent9h": {
           "address": "0x729",
@@ -25306,7 +26234,29 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mideleg.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mideleg.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Sm",
+                  "version": "<= 1.9.1"
+                },
+                {
+                  "allOf": [
+                    {
+                      "name": "S",
+                      "version": "> 1.9.1"
+                    },
+                    {
+                      "name": "Sm",
+                      "version": "> 1.9.1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "mie": {
           "address": "0x304",
@@ -25420,7 +26370,12 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mie.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mie.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mimpid": {
           "address": "0xf13",
@@ -25437,7 +26392,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mimpid.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mimpid.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "minstret": {
           "address": "0xb02",
@@ -25451,7 +26411,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/minstret.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/minstret.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "minstreth": {
           "address": "0xb82",
@@ -25591,7 +26556,12 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mip.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mip.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "misa": {
           "address": "0x301",
@@ -25733,7 +26703,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/misa.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/misa.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mscratch": {
           "address": "0x340",
@@ -25750,7 +26725,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mscratch.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mscratch.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mseccfg": {
           "address": "0x747",
@@ -25823,7 +26803,33 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">= 1.12"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Zkr"
+                    },
+                    {
+                      "name": "Smmpm"
+                    },
+                    {
+                      "name": "Zicfilp"
+                    },
+                    {
+                      "name": "Smepmp"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "mseccfgh": {
           "address": "0x757",
@@ -26184,7 +27190,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstatus.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstatus.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mstatush": {
           "address": "0x310",
@@ -26278,7 +27289,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mtval.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mtval.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mtvec": {
           "address": "0x305",
@@ -26300,7 +27316,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mtvec.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mtvec.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mvendorid": {
           "address": "0xf11",
@@ -26319,7 +27340,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mvendorid.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mvendorid.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "pmpaddr0": {
           "address": "0x3b0",
@@ -31410,6 +32436,18 @@
           "match": "0x2",
           "mask": "0xe003"
         },
+        "C.SLLI.RV32": {
+          "encoding": "----------------0000----------10",
+          "variable_fields": [
+            "rd_rs1_n0",
+            "c_nzuimm6lo"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x2",
+          "mask": "0xf003"
+        },
         "C.SRLI": {
           "encoding": "----------------100-00--------01",
           "variable_fields": [
@@ -31423,6 +32461,18 @@
           "match": "0x8001",
           "mask": "0xec03"
         },
+        "C.SRLI.RV32": {
+          "encoding": "----------------100000--------01",
+          "variable_fields": [
+            "rd_rs1_p",
+            "c_nzuimm5"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x8001",
+          "mask": "0xfc03"
+        },
         "C.SRAI": {
           "encoding": "----------------100-01--------01",
           "variable_fields": [
@@ -31435,6 +32485,18 @@
           ],
           "match": "0x8401",
           "mask": "0xec03"
+        },
+        "C.SRAI.RV32": {
+          "encoding": "----------------100001--------01",
+          "variable_fields": [
+            "rd_rs1_p",
+            "c_nzuimm5"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x8401",
+          "mask": "0xfc03"
         }
       },
       "state": "ratified",
@@ -32080,6 +33142,18 @@
           "match": "0x2",
           "mask": "0xe003"
         },
+        "C.SLLI.RV32": {
+          "encoding": "----------------0000----------10",
+          "variable_fields": [
+            "rd_rs1_n0",
+            "c_nzuimm6lo"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x2",
+          "mask": "0xf003"
+        },
         "C.SRLI": {
           "encoding": "----------------100-00--------01",
           "variable_fields": [
@@ -32093,6 +33167,18 @@
           "match": "0x8001",
           "mask": "0xec03"
         },
+        "C.SRLI.RV32": {
+          "encoding": "----------------100000--------01",
+          "variable_fields": [
+            "rd_rs1_p",
+            "c_nzuimm5"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x8001",
+          "mask": "0xfc03"
+        },
         "C.SRAI": {
           "encoding": "----------------100-01--------01",
           "variable_fields": [
@@ -32105,6 +33191,18 @@
           ],
           "match": "0x8401",
           "mask": "0xec03"
+        },
+        "C.SRAI.RV32": {
+          "encoding": "----------------100001--------01",
+          "variable_fields": [
+            "rd_rs1_p",
+            "c_nzuimm5"
+          ],
+          "extension": [
+            "rv32_c"
+          ],
+          "match": "0x8401",
+          "mask": "0xfc03"
         },
         "C.ZEXT.W": {
           "encoding": "----------------100111---1110001",
@@ -32560,7 +33658,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/jvt.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/jvt.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zcmt"
+            }
+          }
         }
       },
       "state": "ratified",
@@ -33594,6 +34697,61 @@
           ],
           "match": "0x40600053",
           "mask": "0xfff0007f"
+        },
+        "FLH": {
+          "encoding": "-----------------001-----0000111",
+          "variable_fields": [
+            "rd",
+            "rs1",
+            "imm12"
+          ],
+          "extension": [
+            "rv_zfhmin",
+            "rv_zfbfmin"
+          ],
+          "match": "0x1007",
+          "mask": "0x707f"
+        },
+        "FMV.H.X": {
+          "encoding": "111101000000-----000-----1010011",
+          "variable_fields": [
+            "rd",
+            "rs1"
+          ],
+          "extension": [
+            "rv_zfhmin",
+            "rv_zfbfmin"
+          ],
+          "match": "0xf4000053",
+          "mask": "0xfff0707f"
+        },
+        "FMV.X.H": {
+          "encoding": "111001000000-----000-----1010011",
+          "variable_fields": [
+            "rd",
+            "rs1"
+          ],
+          "extension": [
+            "rv_zfhmin",
+            "rv_zfbfmin"
+          ],
+          "match": "0xe4000053",
+          "mask": "0xfff0707f"
+        },
+        "FSH": {
+          "encoding": "-----------------001-----0100111",
+          "variable_fields": [
+            "imm12hi",
+            "rs1",
+            "rs2",
+            "imm12lo"
+          ],
+          "extension": [
+            "rv_zfhmin",
+            "rv_zfbfmin"
+          ],
+          "match": "0x1027",
+          "mask": "0x707f"
         }
       },
       "state": "ratified",
@@ -34065,7 +35223,8 @@
             "imm12"
           ],
           "extension": [
-            "rv_zfhmin"
+            "rv_zfhmin",
+            "rv_zfbfmin"
           ],
           "match": "0x1007",
           "mask": "0x707f"
@@ -34077,7 +35236,8 @@
             "rs1"
           ],
           "extension": [
-            "rv_zfhmin"
+            "rv_zfhmin",
+            "rv_zfbfmin"
           ],
           "match": "0xf4000053",
           "mask": "0xfff0707f"
@@ -34089,7 +35249,8 @@
             "rs1"
           ],
           "extension": [
-            "rv_zfhmin"
+            "rv_zfhmin",
+            "rv_zfbfmin"
           ],
           "match": "0xe4000053",
           "mask": "0xfff0707f"
@@ -34103,7 +35264,8 @@
             "imm12lo"
           ],
           "extension": [
-            "rv_zfhmin"
+            "rv_zfhmin",
+            "rv_zfbfmin"
           ],
           "match": "0x1027",
           "mask": "0x707f"
@@ -74815,7 +75977,33 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">= 1.12"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Zkr"
+                    },
+                    {
+                      "name": "Smmpm"
+                    },
+                    {
+                      "name": "Zicfilp"
+                    },
+                    {
+                      "name": "Smepmp"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "mseccfgh": {
           "address": "0x757",
@@ -74977,7 +76165,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/ssp.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/ssp.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zicfiss"
+            }
+          }
         }
       },
       "state": "ratified",
@@ -76050,68 +77243,11 @@
           ],
           "match": "0x10101013",
           "mask": "0xfff0707f"
-        },
-        "SM4ED": {
-          "encoding": "--11000----------000-----0110011",
-          "variable_fields": [
-            "rd",
-            "rs1",
-            "rs2",
-            "bs"
-          ],
-          "extension": [
-            "rv_zksed",
-            "rv_zks"
-          ],
-          "match": "0x30000033",
-          "mask": "0x3e00707f"
-        },
-        "SM4KS": {
-          "encoding": "--11010----------000-----0110011",
-          "variable_fields": [
-            "rd",
-            "rs1",
-            "rs2",
-            "bs"
-          ],
-          "extension": [
-            "rv_zksed",
-            "rv_zks"
-          ],
-          "match": "0x34000033",
-          "mask": "0x3e00707f"
-        },
-        "SM3P0": {
-          "encoding": "000100001000-----001-----0010011",
-          "variable_fields": [
-            "rd",
-            "rs1"
-          ],
-          "extension": [
-            "rv_zksh",
-            "rv_zks"
-          ],
-          "match": "0x10801013",
-          "mask": "0xfff0707f"
-        },
-        "SM3P1": {
-          "encoding": "000100001001-----001-----0010011",
-          "variable_fields": [
-            "rd",
-            "rs1"
-          ],
-          "extension": [
-            "rv_zksh",
-            "rv_zks"
-          ],
-          "match": "0x10901013",
-          "mask": "0xfff0707f"
         }
       },
       "members": [
         "Zkn",
         "Zkr",
-        "Zks",
         "Zkt"
       ],
       "state": "ratified",
@@ -77368,7 +78504,33 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">= 1.12"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Zkr"
+                    },
+                    {
+                      "name": "Smmpm"
+                    },
+                    {
+                      "name": "Zicfilp"
+                    },
+                    {
+                      "name": "Smepmp"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "mseccfgh": {
           "address": "0x757",
@@ -77428,7 +78590,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zkr/seed.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zkr/seed.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zkr"
+            }
+          }
         }
       },
       "state": "ratified",
@@ -80556,7 +81723,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/cycle.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/cycle.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zicntr"
+            }
+          }
         },
         "cycleh": {
           "address": "0xc80",
@@ -80596,7 +81768,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/instret.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/instret.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zicntr"
+            }
+          }
         },
         "instreth": {
           "address": "0xc82",
@@ -80662,7 +81839,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/time.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/time.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zicntr"
+            }
+          }
         },
         "timeh": {
           "address": "0xc81",
@@ -80963,7 +82145,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter10.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter10.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter10h": {
           "address": "0xc8a",
@@ -81003,7 +82190,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter11.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter11.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter11h": {
           "address": "0xc8b",
@@ -81043,7 +82235,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter12.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter12.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter12h": {
           "address": "0xc8c",
@@ -81083,7 +82280,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter13.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter13.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter13h": {
           "address": "0xc8d",
@@ -81123,7 +82325,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter14.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter14.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter14h": {
           "address": "0xc8e",
@@ -81163,7 +82370,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter15.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter15.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter15h": {
           "address": "0xc8f",
@@ -81203,7 +82415,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter16.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter16.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter16h": {
           "address": "0xc90",
@@ -81243,7 +82460,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter17.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter17.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter17h": {
           "address": "0xc91",
@@ -81283,7 +82505,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter18.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter18.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter18h": {
           "address": "0xc92",
@@ -81323,7 +82550,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter19.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter19.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter19h": {
           "address": "0xc93",
@@ -81363,7 +82595,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter20.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter20.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter20h": {
           "address": "0xc94",
@@ -81403,7 +82640,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter21.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter21.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter21h": {
           "address": "0xc95",
@@ -81443,7 +82685,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter22.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter22.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter22h": {
           "address": "0xc96",
@@ -81483,7 +82730,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter23.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter23.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter23h": {
           "address": "0xc97",
@@ -81523,7 +82775,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter24.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter24.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter24h": {
           "address": "0xc98",
@@ -81563,7 +82820,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter25.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter25.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter25h": {
           "address": "0xc99",
@@ -81603,7 +82865,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter26.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter26.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter26h": {
           "address": "0xc9a",
@@ -81643,7 +82910,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter27.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter27.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter27h": {
           "address": "0xc9b",
@@ -81683,7 +82955,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter28.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter28.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter28h": {
           "address": "0xc9c",
@@ -81723,7 +83000,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter29.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter29.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter29h": {
           "address": "0xc9d",
@@ -81763,7 +83045,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter3.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter30": {
           "address": "0xc1e",
@@ -81777,7 +83064,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter30.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter30.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter30h": {
           "address": "0xc9e",
@@ -81817,7 +83109,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter31.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter31.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter31h": {
           "address": "0xc9f",
@@ -81883,7 +83180,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter4.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter4h": {
           "address": "0xc84",
@@ -81923,7 +83225,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter5.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter5h": {
           "address": "0xc85",
@@ -81963,7 +83270,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter6.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter6h": {
           "address": "0xc86",
@@ -82003,7 +83315,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter7.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter7.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter7h": {
           "address": "0xc87",
@@ -82043,7 +83360,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter8.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter8.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter8h": {
           "address": "0xc88",
@@ -82083,7 +83405,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter9.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Zihpm/hpmcounter9.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Zihpm"
+            }
+          }
         },
         "hpmcounter9h": {
           "address": "0xc89",
@@ -83058,7 +84385,20 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "U"
+                }
+              ]
+            }
+          }
         },
         "menvcfgh": {
           "address": "0x31a",
@@ -83153,7 +84493,8 @@
       "name": "Svinval",
       "short": "Fine-Grained TLB Invalidate",
       "tags": [
-        "rv_svinval"
+        "rv_svinval",
+        "rv_svinval_h"
       ],
       "desc": "Splits the SFENCE.VMA family into finer invalidate and ordering operations that pipeline better on wide cores.",
       "use": "Fine-grain TLB shootdown instructions",
@@ -83187,6 +84528,30 @@
             "rv_svinval"
           ],
           "match": "0x16000073",
+          "mask": "0xfe007fff"
+        },
+        "HINVAL.GVMA": {
+          "encoding": "0110011----------000000001110011",
+          "variable_fields": [
+            "rs1",
+            "rs2"
+          ],
+          "extension": [
+            "rv_svinval_h"
+          ],
+          "match": "0x66000073",
+          "mask": "0xfe007fff"
+        },
+        "HINVAL.VVMA": {
+          "encoding": "0010011----------000000001110011",
+          "variable_fields": [
+            "rs1",
+            "rs2"
+          ],
+          "extension": [
+            "rv_svinval_h"
+          ],
+          "match": "0x26000073",
           "mask": "0xfe007fff"
         }
       },
@@ -83326,7 +84691,20 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "U"
+                }
+              ]
+            }
+          }
         },
         "menvcfgh": {
           "address": "0x31a",
@@ -83527,7 +84905,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstatus.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstatus.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "H"
+            }
+          }
         },
         "senvcfg": {
           "address": "0x10a",
@@ -83601,7 +84984,20 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/senvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/senvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "S",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "U"
+                }
+              ]
+            }
+          }
         }
       },
       "version": "0.4.0"
@@ -83767,7 +85163,33 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">= 1.12"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Zkr"
+                    },
+                    {
+                      "name": "Smmpm"
+                    },
+                    {
+                      "name": "Zicfilp"
+                    },
+                    {
+                      "name": "Smepmp"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "mseccfgh": {
           "address": "0x757",
@@ -83833,6 +85255,11 @@
           "priv_mode": "M",
           "length": "MXLEN",
           "desc": "Machine Supervisor Domain Configuration",
+          "defined_by": {
+            "extension": {
+              "name": "Smsd"
+            }
+          },
           "fields": {
             "SIDN": {
               "bits": "5-0",
@@ -83934,7 +85361,33 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mseccfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">= 1.12"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Zkr"
+                    },
+                    {
+                      "name": "Smmpm"
+                    },
+                    {
+                      "name": "Zicfilp"
+                    },
+                    {
+                      "name": "Smepmp"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "mseccfgh": {
           "address": "0x757",
@@ -84212,7 +85665,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen0h": {
           "address": "0x61c",
@@ -84430,7 +85898,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smstateen"
+            }
+          }
         },
         "mstateen0h": {
           "address": "0x31c",
@@ -84586,7 +86059,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smijt/mijt.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smijt/mijt.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smijt"
+            }
+          }
         }
       },
       "version": "0.8.0",
@@ -84762,7 +86240,20 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/menvcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sm",
+                  "version": ">=1.12"
+                },
+                {
+                  "name": "U"
+                }
+              ]
+            }
+          }
         },
         "menvcfgh": {
           "address": "0x31a",
@@ -84845,7 +86336,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Sstc/stimecmp.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Sstc/stimecmp.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sstc"
+            }
+          }
         },
         "stimecmph": {
           "address": "0x15d",
@@ -84885,7 +86381,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Sstc/vstimecmp.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Sstc/vstimecmp.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Sstc"
+                }
+              ]
+            }
+          }
         },
         "vstimecmph": {
           "address": "0x25d",
@@ -85089,7 +86597,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Sscofpmf/scountovf.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Sscofpmf/scountovf.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sscofpmf"
+            }
+          }
         },
         "mhpmevent10h": {
           "address": "0x72a",
@@ -87780,7 +89293,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Ssqosid/srmcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Ssqosid/srmcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Ssqosid"
+            }
+          }
         }
       },
       "version": "1.0.0"
@@ -87821,7 +89339,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smqosid/mrmcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smqosid/mrmcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smqosid"
+            }
+          }
         }
       }
     },
@@ -87870,7 +89393,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smrnmi/mncause.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smrnmi/mncause.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smrnmi"
+            }
+          }
         },
         "mnepc": {
           "address": "0x741",
@@ -87887,7 +89415,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smrnmi/mnepc.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smrnmi/mnepc.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smrnmi"
+            }
+          }
         },
         "mnscratch": {
           "address": "0x740",
@@ -87904,7 +89437,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smrnmi/mnscratch.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smrnmi/mnscratch.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smrnmi"
+            }
+          }
         },
         "mnstatus": {
           "address": "0x744",
@@ -87943,7 +89481,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smrnmi/mnstatus.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smrnmi/mnstatus.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smrnmi"
+            }
+          }
         }
       },
       "state": "ratified",
@@ -87977,7 +89520,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsdia/msideie.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsdia/msideie.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smsdia"
+            }
+          }
         },
         "msideieh": {
           "address": "0x75f",
@@ -88017,7 +89565,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsdia/msideip.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsdia/msideip.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smsdia"
+            }
+          }
         },
         "msideiph": {
           "address": "0xf5f",
@@ -88079,7 +89632,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smgeien/mgeien.yaml"
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smgeien/mgeien.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smgeien"
+            }
+          }
         }
       },
       "version": "0.9.0",
@@ -88173,7 +89731,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcntrpmf/mcyclecfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcntrpmf/mcyclecfg.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcntrpmf"
+            }
+          }
         },
         "mcyclecfgh": {
           "address": "0x721",
@@ -88232,7 +89795,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcntrpmf/mcyclecfgh.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcntrpmf/mcyclecfgh.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcntrpmf"
+            }
+          }
         },
         "minstretcfg": {
           "address": "0x322",
@@ -88291,7 +89859,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcntrpmf/minstretcfg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcntrpmf/minstretcfg.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcntrpmf"
+            }
+          }
         },
         "minstretcfgh": {
           "address": "0x722",
@@ -88350,7 +89923,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcntrpmf/minstretcfgh.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcntrpmf/minstretcfgh.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcntrpmf"
+            }
+          }
         }
       },
       "version": "1.0.0"
@@ -88724,7 +90302,12 @@
               "reset": "3"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dcsr.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dcsr.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdext"
+            }
+          }
         },
         "dpc": {
           "address": "0x7b1",
@@ -88741,7 +90324,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dpc.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dpc.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdext"
+            }
+          }
         },
         "dscratch0": {
           "address": "0x7b2",
@@ -88758,7 +90346,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dscratch0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dscratch0.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdext"
+            }
+          }
         },
         "dscratch1": {
           "address": "0x7b3",
@@ -88775,7 +90368,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dscratch1.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dscratch1.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdext"
+            }
+          }
         }
       },
       "state": "ratified",
@@ -88808,7 +90406,19 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hcontext.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hcontext.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sdtrig"
+                },
+                {
+                  "name": "H"
+                }
+              ]
+            }
+          }
         },
         "hstateen0": {
           "address": "0x60c",
@@ -88912,7 +90522,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen0h": {
           "address": "0x61c",
@@ -89032,7 +90657,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mcontext.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mcontext.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdtrig"
+            }
+          }
         },
         "mscontext": {
           "address": "0x7aa",
@@ -89049,7 +90679,19 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mscontext.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mscontext.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Sdtrig"
+                },
+                {
+                  "name": "S"
+                }
+              ]
+            }
+          }
         },
         "mstateen0": {
           "address": "0x30c",
@@ -89161,7 +90803,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smstateen"
+            }
+          }
         },
         "mstateen0h": {
           "address": "0x31c",
@@ -89332,7 +90979,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/tdata1.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/tdata1.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdtrig"
+            }
+          }
         },
         "tdata2": {
           "address": "0x7a2",
@@ -89413,7 +91065,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/tselect.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/tselect.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdtrig"
+            }
+          }
         },
         "tcontrol": {
           "address": "0x7a5",
@@ -89466,7 +91123,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/tinfo.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/tinfo.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdtrig"
+            }
+          }
         }
       },
       "version": "1.0.0"
@@ -89522,7 +91184,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcsrind"
+            }
+          }
         },
         "mireg2": {
           "address": "0x352",
@@ -89539,7 +91206,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg2.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcsrind"
+            }
+          }
         },
         "mireg3": {
           "address": "0x353",
@@ -89556,7 +91228,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg3.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcsrind"
+            }
+          }
         },
         "mireg4": {
           "address": "0x355",
@@ -89573,7 +91250,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg4.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcsrind"
+            }
+          }
         },
         "mireg5": {
           "address": "0x356",
@@ -89590,7 +91272,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg5.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcsrind"
+            }
+          }
         },
         "mireg6": {
           "address": "0x357",
@@ -89607,7 +91294,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/mireg6.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcsrind"
+            }
+          }
         },
         "miselect": {
           "address": "0x350",
@@ -89624,7 +91316,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/miselect.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/miselect.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smcsrind"
+            }
+          }
         },
         "sireg": {
           "address": "0x151",
@@ -89641,7 +91338,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg2": {
           "address": "0x152",
@@ -89658,7 +91367,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg2.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg3": {
           "address": "0x153",
@@ -89675,7 +91396,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg3.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg4": {
           "address": "0x155",
@@ -89692,7 +91425,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg4.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg5": {
           "address": "0x156",
@@ -89709,7 +91454,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg5.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg6": {
           "address": "0x157",
@@ -89726,7 +91483,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg6.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "siselect": {
           "address": "0x150",
@@ -89743,7 +91512,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/siselect.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/siselect.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "vsireg": {
           "address": "0x251",
@@ -89760,7 +91541,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg2": {
           "address": "0x252",
@@ -89777,7 +91577,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg2.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg3": {
           "address": "0x253",
@@ -89794,7 +91613,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg3.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg4": {
           "address": "0x255",
@@ -89811,7 +91649,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg4.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg5": {
           "address": "0x256",
@@ -89828,7 +91685,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg5.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg6": {
           "address": "0x257",
@@ -89845,7 +91721,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg6.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsiselect": {
           "address": "0x250",
@@ -89862,7 +91757,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsiselect.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsiselect.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         }
       },
       "version": "1.0.0"
@@ -89983,7 +91897,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen0h": {
           "address": "0x61c",
@@ -90201,7 +92130,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smstateen"
+            }
+          }
         },
         "mstateen0h": {
           "address": "0x31c",
@@ -90322,7 +92256,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg2": {
           "address": "0x152",
@@ -90339,7 +92285,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg2.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg3": {
           "address": "0x153",
@@ -90356,7 +92314,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg3.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg4": {
           "address": "0x155",
@@ -90373,7 +92343,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg4.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg5": {
           "address": "0x156",
@@ -90390,7 +92372,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg5.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "sireg6": {
           "address": "0x157",
@@ -90407,7 +92401,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/sireg6.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "siselect": {
           "address": "0x150",
@@ -90424,7 +92430,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/siselect.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/siselect.yaml",
+          "defined_by": {
+            "extension": {
+              "anyOf": [
+                {
+                  "name": "Smcsrind"
+                },
+                {
+                  "name": "Sscsrind"
+                }
+              ]
+            }
+          }
         },
         "vsireg": {
           "address": "0x251",
@@ -90441,7 +92459,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg2": {
           "address": "0x252",
@@ -90458,7 +92495,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg2.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg3": {
           "address": "0x253",
@@ -90475,7 +92531,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg3.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg4": {
           "address": "0x255",
@@ -90492,7 +92567,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg4.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg4.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg5": {
           "address": "0x256",
@@ -90509,7 +92603,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg5.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg5.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsireg6": {
           "address": "0x257",
@@ -90526,7 +92639,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg6.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsireg6.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         },
         "vsiselect": {
           "address": "0x250",
@@ -90543,7 +92675,26 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsiselect.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smcsrind/vsiselect.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "name": "Smcsrind"
+                    },
+                    {
+                      "name": "Sscsrind"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
         }
       },
       "version": "1.0.0"
@@ -90796,7 +92947,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/mctrctl.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/mctrctl.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smctr"
+            }
+          }
         },
         "sctrctl": {
           "address": "0x14e",
@@ -90910,7 +93066,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/sctrctl.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/sctrctl.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Ssctr"
+            }
+          }
         },
         "vsctrctl": {
           "address": "0x24e",
@@ -91024,7 +93185,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/vsctrctl.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/vsctrctl.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Ssctr"
+                },
+                {
+                  "name": "H"
+                }
+              ]
+            }
+          }
         },
         "sctrdepth": {
           "address": "0x15f",
@@ -91038,7 +93211,12 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/sctrdepth.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/sctrdepth.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smctr"
+            }
+          }
         },
         "sctrstatus": {
           "address": "0x14f",
@@ -91057,7 +93235,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/sctrstatus.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/sctrstatus.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smctr"
+            }
+          }
         }
       },
       "version": "1.0.0"
@@ -91198,7 +93381,12 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/sctrctl.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/sctrctl.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Ssctr"
+            }
+          }
         },
         "vsctrctl": {
           "address": "0x24e",
@@ -91312,7 +93500,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/vsctrctl.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/Smctr/vsctrctl.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Ssctr"
+                },
+                {
+                  "name": "H"
+                }
+              ]
+            }
+          }
         }
       },
       "version": "1.0.0"
@@ -91489,7 +93689,12 @@
               "reset": "3"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dcsr.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/dcsr.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sdext"
+            }
+          }
         },
         "mstatus": {
           "address": "0x300",
@@ -91809,7 +94014,12 @@
               }
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstatus.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstatus.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Sm"
+            }
+          }
         },
         "mstatush": {
           "address": "0x310",
@@ -92007,7 +94217,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen0h": {
           "address": "0x61c",
@@ -92127,7 +94352,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen1.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen1.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen1h": {
           "address": "0x61d",
@@ -92177,7 +94417,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen2.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen2h": {
           "address": "0x61e",
@@ -92227,7 +94482,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen3.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen3h": {
           "address": "0x61f",
@@ -92375,7 +94645,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smstateen"
+            }
+          }
         },
         "mstateen0h": {
           "address": "0x31c",
@@ -92493,7 +94768,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen1.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen1.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smstateen"
+            }
+          }
         },
         "mstateen1h": {
           "address": "0x31d",
@@ -92533,7 +94813,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen2.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smstateen"
+            }
+          }
         },
         "mstateen2h": {
           "address": "0x31e",
@@ -92573,7 +94858,12 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/mstateen3.yaml",
+          "defined_by": {
+            "extension": {
+              "name": "Smstateen"
+            }
+          }
         },
         "mstateen3h": {
           "address": "0x31f",
@@ -92628,7 +94918,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "sstateen1": {
           "address": "0x10d",
@@ -92642,7 +94944,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen1.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen1.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "sstateen2": {
           "address": "0x10e",
@@ -92656,7 +94970,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen2.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "sstateen3": {
           "address": "0x10f",
@@ -92670,7 +94996,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen3.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         }
       },
       "version": "1.0.0"
@@ -92791,7 +95129,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen0h": {
           "address": "0x61c",
@@ -92911,7 +95264,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen1.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen1.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen1h": {
           "address": "0x61d",
@@ -92961,7 +95329,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen2.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen2h": {
           "address": "0x61e",
@@ -93011,7 +95394,22 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/hstateen3.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "H"
+                },
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "hstateen3h": {
           "address": "0x61f",
@@ -93076,7 +95474,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen0.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen0.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "sstateen1": {
           "address": "0x10d",
@@ -93090,7 +95500,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen1.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen1.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "sstateen2": {
           "address": "0x10e",
@@ -93104,7 +95526,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen2.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen2.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         },
         "sstateen3": {
           "address": "0x10f",
@@ -93118,7 +95552,19 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen3.yaml"
+          "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/csr/sstateen3.yaml",
+          "defined_by": {
+            "extension": {
+              "allOf": [
+                {
+                  "name": "Smstateen"
+                },
+                {
+                  "name": "Ssstateen"
+                }
+              ]
+            }
+          }
         }
       },
       "version": "1.0.0"

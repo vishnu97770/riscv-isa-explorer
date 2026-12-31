@@ -3030,10 +3030,12 @@ pre,
 }
 .riscv-csr-meta > div {
   display: flex;
+  align-items: baseline;
   gap: 5px;
 }
 .riscv-csr-meta dt {
   color: var(--riscv-text-3);
+  white-space: nowrap;
 }
 .riscv-csr-meta dd {
   color: var(--riscv-text);
@@ -3229,16 +3231,6 @@ pre,
   border: 1px solid var(--riscv-border-2);
   border-radius: 3px;
   font-size: 10px;
-  line-height: 16px;
-  white-space: nowrap;
-}
-.riscv-csr-only {
-  margin-left: 6px;
-  padding: 0 5px;
-  border: 1px solid var(--riscv-border-2);
-  border-radius: 3px;
-  font-size: 10px;
-  font-weight: 600;
   line-height: 16px;
   white-space: nowrap;
 }

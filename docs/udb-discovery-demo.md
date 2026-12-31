@@ -46,8 +46,8 @@ After the first run:
   parameters  MCID_WIDTH, MSTATEEN0_SRMCFG_TYPE, RCID_WIDTH
   the same CSRs, dependencies and parameters as the committed data
 After the second run: every byte the same
-  c3327a1f9600  src/riscv_extensions.json
-  208df9bd2929  src/isa-dependency-graph.json
+  503c9516514c  src/riscv_extensions.json
+  2761d9c1469d  src/isa-dependency-graph.json
   de8be45f9c6b  src/isa-params.json
   547fb55ec724  src/instruction-metadata.json
   4ed96c8db77c  src/profile-optional.json

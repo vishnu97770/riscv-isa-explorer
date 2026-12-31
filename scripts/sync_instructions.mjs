@@ -85,8 +85,11 @@ const SPLIT_RULES = {
     'C.ADDW',
     'C.SUBW',
     'C.SLLI',
+    'C.SLLI.RV32',
     'C.SRLI',
+    'C.SRLI.RV32',
     'C.SRAI',
+    'C.SRAI.RV32',
   ],
 
   // Vector FP subsets
@@ -683,7 +686,11 @@ function assertExtension(id, { count, mustInclude = [], mustExclude = [] } = {})
 }
 
 // Validations
-Object.keys(SPLIT_RULES).forEach((id) => assertExtension(id, { count: SPLIT_RULES[id].length }));
+Object.keys(SPLIT_RULES).forEach((id) =>
+  assertExtension(id, {
+    count: new Set(SPLIT_RULES[id].map((m) => m.replace(/\.RV(32|64)$/, ''))).size,
+  }),
+);
 
 if (process.argv.includes('--strict') && missingLog.size > 0) {
   assert(
@@ -745,7 +752,7 @@ assertExtension('B', { count: 40 });
 // Pinned explicitly because this is the count that was wrong: ratified Zbb has
 // 24 instructions across RV32 and RV64, and the four draft ops made it read 28.
 assertExtension('Zbb', { count: 24 });
-assertExtension('Zk', { count: 49 }); // Zkn(45) ∪ Zks(24) minus shared Zbkb/Zbkc/Zbkx = 49 unique
+assertExtension('Zk', { count: 45 }); // Zkn(45); Zkr and Zkt add no instructions
 
 const zkExt = extMap.get('Zk');
 assert(zkExt?.members?.includes('Zkt'), 'Zk umbrella must include Zkt.');

@@ -12,10 +12,12 @@
  * Same contract as the smoke test: the real built bundle in jsdom, shallow
  * assertions that the view rendered its key parts, and no console errors.
  */
-import { test as nodeTest, after } from 'node:test';
+import { test as nodeTest, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import v8 from 'node:v8';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
@@ -32,10 +34,15 @@ if (missingBuild) {
   });
 }
 
+// Close and collect the pages after each test, as render-smoke.test.mjs does. Kept to the
+// end, they need more than Node's default heap.
+v8.setFlagsFromString('--expose-gc');
+const collectGarbage = vm.runInNewContext('gc');
 const mounted = [];
 
-after(() => {
-  for (const win of mounted) win.window.close();
+afterEach(() => {
+  for (const win of mounted.splice(0)) win.window.close();
+  collectGarbage();
 });
 
 /*
@@ -233,6 +240,125 @@ test('an RV32 width row is written with its base mnemonic', async () => {
   noErrors(errors);
 });
 
+/*
+ * What each width row shows, read against the ISA manual. UDB has one text per
+ * mnemonic, and it can describe RV64 only, so a new row, or a text that UDB
+ * changes, fails here until someone reads it for that width. A row with no name
+ * is in RV64_FORM_TEXT: its UDB text is wrong for RV32.
+ */
+const RV64_FORM = 'The riscv-unified-db text describes the RV64 form: ';
+const WIDTH_ROW_TEXT = {
+  'ZEXT.H.RV32': [
+    'Zero-extend halfword',
+    "Zero-extends the least-significant halfword of the source to XLEN by inserting 0's into all of the bits more significant than 15.",
+  ],
+  'C.SLLI.RV32': [
+    'Shift left logical immediate',
+    'Shift the value in xd left by shamt, and store the result back in xd. C.SLLI expands into slli xd, xd, shamt.',
+  ],
+  'C.SRLI.RV32': [
+    'Shift right logical immediate',
+    'Shift the value in xd right by shamt, and store the result back in xd. The xd register index should be used as xd+8 (registers x8-x15). C.SRLI expands into srli xd, xd, shamt.',
+  ],
+  'C.SRAI.RV32': [
+    'Shift right arithmetical immediate',
+    'Arithmetic shift (the original sign bit is copied into the vacated upper bits) the value in xd right by shamt, and store the result in xd. The xd register index should be used as xd+8 (registers x8-x15). C.SRAI expands into srai xd, xd, shamt.',
+  ],
+  'C.LD.RV32': [
+    'Load double',
+    'For RV32, if the Zclsd extension is enabled, this instruction loads a 64-bit value into registers xd and xd+1. It computes an effective address by adding the zero-extended imm, scaled by 8, to the base address in register xs1.',
+  ],
+  'C.SD.RV32': [
+    'Store double',
+    'For RV32 with Zclsd extension, store a 64-bit value from the combined values in register pair [xs2, xs2+1] to memory. It computes an effective address by adding the zero-extended offset, scaled by 8, to the base address in register xs1. It expands to sd xs2, offset(xs1).',
+  ],
+  'LD.RV32': [
+    'Load doubleword',
+    'For RV32, Loads a 64-bit value into registers xd and xd+1. The effective address is obtained by adding register xs1 to the sign-extended 12-bit offset.',
+  ],
+  'SD.RV32': ['Store doubleword', 'For RV32, store doubleword from even/odd register pair.'],
+  'C.LDSP.RV32': [null, `${RV64_FORM}it calls C.LDSP an RV64C/RV128C-only instruction.`],
+  'C.SDSP.RV32': [null, `${RV64_FORM}it names one register, not the RV32 register pair.`],
+  'REV8.RV32': ['Byte-reverse register', 'Reverses the order of the bytes in xs1.'],
+};
+
+/** Opens an instruction's link and returns the text block of its card and expanded view. */
+const openInstruction = async (mnemonic) => {
+  const { window, document, errors } = await mount(`https://example.test/?insn=${mnemonic}`);
+  const card = await waitFor(() =>
+    document.querySelector(`[aria-label="Instruction details: ${mnemonic}"]`),
+  );
+  assert.ok(card, `${mnemonic} details did not open`);
+  byLabel(card, 'Expand instruction details to full view').click();
+  const dialog = await waitFor(() =>
+    document.querySelector('[aria-labelledby="instr-expand-title"]'),
+  );
+  assert.ok(dialog, `${mnemonic} expanded view did not open`);
+  const views = Object.entries({ card, dialog }).map(([view, root]) => {
+    const source = [...root.querySelectorAll('a')].find((a) =>
+      /^(?:Source: riscv-unified-db|Unified DB source)$/.test(a.textContent.trim()),
+    );
+    const block = source?.parentElement;
+    return {
+      where: `${mnemonic} ${view}`,
+      facts: root.textContent,
+      name: block?.querySelector('h3, .font-semibold')?.textContent ?? null,
+      text: block?.querySelector('p')?.textContent,
+      source: source?.href,
+    };
+  });
+  noErrors(errors);
+  window.close();
+  return views;
+};
+
+test('every width row shows a description read for its width, or says why not (#908)', async () => {
+  const catalog = JSON.parse(
+    fs.readFileSync(path.join(here, '..', 'src', 'riscv_extensions.json'), 'utf8'),
+  );
+  const rows = Object.values(catalog)
+    .flat()
+    .flatMap((ext) => Object.keys(ext.instructions || {}))
+    .filter((mnemonic) => /\.RV(?:32|64)$/i.test(mnemonic));
+  assert.deepEqual([...new Set(rows)].sort(), Object.keys(WIDTH_ROW_TEXT).sort());
+
+  for (const [mnemonic, [name, text]] of Object.entries(WIDTH_ROW_TEXT)) {
+    const base = mnemonic.toLowerCase().replace(/\.rv(?:32|64)$/, '');
+    for (const view of await openInstruction(mnemonic)) {
+      assert.equal(view.name, name, view.where);
+      assert.equal(view.text, text, view.where);
+      assert.ok(view.source.endsWith(`/${base}.yaml`), `${view.where}: ${view.source}`);
+      if (name) assert.doesNotMatch(`${view.name} ${view.text}`, /RV64|RV128/, view.where);
+      assert.match(view.facts, /RV32 only/, view.where);
+    }
+  }
+});
+
+test('a width row keeps the constant-time flag, and plain rows are unchanged (#908)', async () => {
+  for (const view of await openInstruction('C.SLLI')) {
+    assert.equal(view.text, WIDTH_ROW_TEXT['C.SLLI.RV32'][1], view.where);
+    assert.match(view.facts, /data-independent timing/, view.where);
+    assert.doesNotMatch(view.facts, /RV32 only/, view.where);
+  }
+  for (const view of await openInstruction('LD')) {
+    assert.equal(view.name, 'Load doubleword', view.where);
+    assert.equal(
+      view.text,
+      'For RV64, load 64 bits of data into register xd from an address formed by adding xs1 to a signed offset.',
+      view.where,
+    );
+    assert.doesNotMatch(view.facts, /RV32 only|data-independent timing/, view.where);
+  }
+  for (const view of await openInstruction('REV8')) {
+    assert.equal(view.name, 'Byte-reverse register (RV64 encoding)', view.where);
+    assert.equal(view.text, WIDTH_ROW_TEXT['REV8.RV32'][1], view.where);
+    assert.doesNotMatch(view.facts, /RV32 only/, view.where);
+  }
+  for (const view of await openInstruction('C.SLLI.RV32')) {
+    assert.match(view.facts, /data-independent timing/, view.where);
+  }
+});
+
 test('a CSR chip opens its details', async () => {
   const { document, errors } = await mount('https://example.test/?ext=F');
   const chip = await waitFor(() => button(document.querySelector('#detail-panel'), 'FCSR'));
@@ -283,6 +409,61 @@ test('a CSR expands to a full-width dialog and Escape closes it', async () => {
   noErrors(errors);
 });
 
+test('RV32-only CSRs such as pmpcfg1 and mcycleh show a 32-bit layout without an RV64 toggle and list availability', async () => {
+  const { document, errors } = await mount('https://example.test/?ext=Sm');
+  const panel = document.querySelector('#detail-panel');
+  const familyBtn = await waitFor(() =>
+    [...panel.querySelectorAll('button')].find((b) => b.textContent.startsWith('PMPCFG0')),
+  );
+  assert.ok(familyBtn, 'PMPCFG family chip missing');
+  familyBtn.click();
+  const pmpcfg1Btn = await waitFor(() => byLabel(panel, 'PMPCFG1'));
+  assert.ok(pmpcfg1Btn, 'PMPCFG1 chip missing');
+  pmpcfg1Btn.click();
+
+  const pmpcfg1 = await waitFor(() => byLabel(panel, 'pmpcfg1 CSR details'));
+  assert.ok(pmpcfg1, 'pmpcfg1 details did not open');
+  assert.equal(
+    Boolean(button(pmpcfg1, 'RV64')),
+    false,
+    'RV64 toggle should not appear for pmpcfg1',
+  );
+  assert.equal(
+    Boolean(button(pmpcfg1, 'RV32')),
+    false,
+    'RV32 toggle should not appear for pmpcfg1',
+  );
+  assert.match(pmpcfg1.textContent, /MXLEN \(32 bits\)/);
+  assert.match(pmpcfg1.textContent, /Present when/);
+  assert.match(pmpcfg1.textContent, /RV32/);
+  assert.match(pmpcfg1.textContent, /NUM_PMP_ENTRIES > 0/);
+  const diagram = pmpcfg1.querySelector('.riscv-csr-diagram');
+  assert.ok(diagram, 'pmpcfg1 diagram missing');
+  assert.match(diagram.getAttribute('aria-label'), /^PMPCFG1 bit layout, 32 bits:/);
+  assert.equal(pmpcfg1.querySelectorAll('.riscv-csr-row').length, 1);
+
+  const mcyclehBtn = await waitFor(() => button(panel, 'MCYCLEH'));
+  assert.ok(mcyclehBtn, 'MCYCLEH chip missing');
+  mcyclehBtn.click();
+  const mcycleh = await waitFor(() => byLabel(panel, 'mcycleh CSR details'));
+  assert.ok(mcycleh, 'mcycleh details did not open');
+  assert.equal(
+    Boolean(button(mcycleh, 'RV64')),
+    false,
+    'RV64 toggle should not appear for mcycleh',
+  );
+  assert.match(mcycleh.textContent, /Present when/);
+  assert.match(mcycleh.textContent, /RV32/);
+  assert.match(mcycleh.textContent, /Sm/);
+  noErrors(errors);
+});
+
+// The availability terms of a CSR that name an XLEN.
+const xlenTerms = (details) =>
+  [...details.querySelectorAll('dl .riscv-csr-term')]
+    .map((term) => term.textContent)
+    .filter((text) => /^RV(32|64)$/.test(text));
+
 test('an RV32-only CSR says so, also when RV64 was chosen on another register', async () => {
   const { document, errors } = await mount('https://example.test/?ext=Sm');
   const panel = document.querySelector('#detail-panel');
@@ -290,17 +471,16 @@ test('an RV32-only CSR says so, also when RV64 was chosen on another register', 
     (await waitFor(() => button(panel, chip) || byLabel(panel, chip))).click();
     return waitFor(() => byLabel(panel, `${name} CSR details`));
   };
-  const only = (details) => details.querySelector('.riscv-csr-only')?.textContent;
   const mstatus = await open('MSTATUS', 'mstatus');
   button(mstatus, 'RV64').click();
-  assert.equal(only(mstatus), undefined, 'mstatus is on both');
+  assert.deepEqual(xlenTerms(mstatus), [], 'mstatus is on both');
   const mcycleh = await open('MCYCLEH', 'mcycleh');
-  assert.equal(only(mcycleh), 'RV32 only');
+  assert.deepEqual(xlenTerms(mcycleh), ['RV32']);
   assert.equal(button(mcycleh, 'RV64'), undefined);
   // pmpcfg1 is MXLEN wide, so only its condition keeps it from a 64-bit drawing.
   [...panel.querySelectorAll('button')].find((b) => /^PMPCFG/.test(b.textContent)).click();
   const pmpcfg1 = await open('PMPCFG1', 'pmpcfg1');
-  assert.equal(only(pmpcfg1), 'RV32 only');
+  assert.deepEqual(xlenTerms(pmpcfg1), ['RV32']);
   assert.match(pmpcfg1.textContent, /MXLEN \(32 bits\)/);
   assert.equal(pmpcfg1.querySelectorAll('.riscv-csr-row').length, 1);
   noErrors(errors);
@@ -309,15 +489,15 @@ test('an RV32-only CSR says so, also when RV64 was chosen on another register', 
 test('msideiph and msideieh are shown as RV32 only, msideip and msideie are not', async () => {
   const { document, errors } = await mount('https://example.test/?ext=Smsdia');
   const panel = document.querySelector('#detail-panel');
-  for (const [name, rows, label] of [
-    ['msideip', 2, undefined],
-    ['msideie', 2, undefined],
-    ['msideiph', 1, 'RV32 only'],
-    ['msideieh', 1, 'RV32 only'],
+  for (const [name, rows, terms] of [
+    ['msideip', 2, []],
+    ['msideie', 2, []],
+    ['msideiph', 1, ['RV32']],
+    ['msideieh', 1, ['RV32']],
   ]) {
     (await waitFor(() => button(panel, name.toUpperCase()))).click();
     const details = await waitFor(() => byLabel(panel, `${name} CSR details`));
-    assert.equal(details.querySelector('.riscv-csr-only')?.textContent, label, name);
+    assert.deepEqual(xlenTerms(details), terms, name);
     assert.equal(details.querySelectorAll('.riscv-csr-row').length, rows, name);
     assert.equal(button(details, 'RV64'), undefined, name);
   }
@@ -451,6 +631,19 @@ test('the builder catalog updates instructions and clears stale row selection ac
   assert.ok(mnemonics().includes('ZEXT.H.RV32'), 'RV32 ZEXT.H.RV32 missing');
   assert.ok(!mnemonics().includes('ZEXT.H'), 'RV64 ZEXT.H leaked into RV32');
   assert.ok(!mnemonics().includes('C.ADDIW'), 'RV64 C.ADDIW leaked into RV32');
+  for (const name of ['C.SLLI', 'C.SRLI', 'C.SRAI']) {
+    assert.ok(mnemonics().includes(`${name}.RV32`), `RV32 ${name}.RV32 missing`);
+    assert.ok(!mnemonics().includes(name), `RV64 ${name} leaked into RV32`);
+  }
+
+  rowButton('C.SLLI.RV32').click();
+  await waitFor(() => studio.textContent.includes('Instruction: C.SLLI.RV32'));
+  assert.ok(studio.textContent.includes('0xf003'), 'RV32 C.SLLI mask should be 0xf003');
+  assert.ok(studio.querySelector('[title="bit[12] — fixed"]'), 'RV32 C.SLLI bit 12 fixed');
+  assert.ok(studio.querySelector('[title="bit[11] — xd"]'), 'RV32 C.SLLI bit 11 xd');
+  assert.ok(studio.querySelector('[title="bit[6] — shamt"]'), 'RV32 C.SLLI bit 6 shamt');
+  assert.ok(studio.querySelector('[title="bit[2] — shamt"]'), 'RV32 C.SLLI bit 2 shamt');
+  assert.ok(!studio.textContent.includes('shamt (12|6-2)'), 'RV32 C.SLLI must not claim bit 12');
 
   rowButton('C.JAL').click();
   await waitFor(() => studio.textContent.includes('Instruction: C.JAL'));
@@ -468,6 +661,10 @@ test('the builder catalog updates instructions and clears stale row selection ac
   assert.ok(!mnemonics().includes('C.JAL'), 'RV32 C.JAL leaked into RV64');
   assert.ok(!mnemonics().includes('ZEXT.H.RV32'), 'RV32 ZEXT.H.RV32 leaked into RV64');
   assert.ok(mnemonics().includes('ZEXT.H'), 'RV64 ZEXT.H missing');
+  for (const name of ['C.SLLI', 'C.SRLI', 'C.SRAI']) {
+    assert.ok(!mnemonics().includes(`${name}.RV32`), `RV32 ${name}.RV32 leaked into RV64`);
+    assert.ok(mnemonics().includes(name), `RV64 ${name} missing`);
+  }
   assert.ok(
     !studio.textContent.includes('Instruction: C.JAL'),
     'stale C.JAL inspector remained visible after switching to RV64',
@@ -951,7 +1148,11 @@ test('a compressed instruction renders 16 bit cells and marks variable bits with
   );
   noErrors(errors);
 
-  const { document: dSlli, errors: eSlli } = await mount('https://example.test/?ext=C&insn=C.SLLI');
+  const {
+    window: wSlli,
+    document: dSlli,
+    errors: eSlli,
+  } = await mount('https://example.test/?ext=C&insn=C.SLLI');
   await waitFor(() => {
     const list = dSlli.querySelectorAll('.riscv-bit-cell');
     return list.length ? list : null;
@@ -959,6 +1160,51 @@ test('a compressed instruction renders 16 bit cells and marks variable bits with
   assert.ok(
     dSlli.body.textContent.includes('shamt (12|6-2)'),
     'C.SLLI diagram legend should label split shamt (12|6-2)',
+  );
+
+  const cPanel = dSlli.querySelector('#detail-panel');
+  cPanel.querySelector('.riscv-chip-toggle')?.click();
+  for (const [mnemonic, standard, regHi, restricted] of [
+    ['C.SLLI.RV32', 'slli rd, rd, imm', 11, false],
+    ['C.SRLI.RV32', "srli rd', rd', imm", 9, true],
+    ['C.SRAI.RV32', "srai rd', rd', imm", 9, true],
+  ]) {
+    const chip = await waitFor(() => button(cPanel, mnemonic));
+    assert.ok(chip, `${mnemonic} chip missing`);
+    chip.click();
+    await waitFor(
+      () => cPanel.textContent.includes(mnemonic) && cPanel.textContent.includes(standard),
+    );
+    assert.ok(cPanel.textContent.includes('Compressed Mapping'), `${mnemonic} mapping heading`);
+    assert.ok(cPanel.textContent.includes(standard), `${mnemonic} standard equivalent`);
+    if (restricted) {
+      assert.ok(
+        cPanel.textContent.includes("rd' restricted to x8-x15."),
+        `${mnemonic} x8-x15 restriction`,
+      );
+    }
+    assert.ok(cPanel.querySelector('[title="bit[12] — fixed"]'), `${mnemonic} bit 12 fixed`);
+    assert.ok(cPanel.querySelector(`[title="bit[${regHi}] — xd"]`), `${mnemonic} xd`);
+    assert.ok(cPanel.querySelector('[title="bit[6] — shamt"]'), `${mnemonic} bit 6 shamt`);
+    assert.ok(cPanel.querySelector('[title="bit[2] — shamt"]'), `${mnemonic} bit 2 shamt`);
+    assert.ok(!cPanel.textContent.includes('shamt (12|6-2)'), `${mnemonic} must not label 12|6-2`);
+    assert.ok(!cPanel.querySelector('[title*="— operand"]'), `${mnemonic} must not fall back`);
+  }
+
+  // Following C.SRAI.RV32's standard equivalent opens SRAI under RV32I.
+  cPanel.querySelector('button[data-tooltip="Open standard instruction details"]').click();
+  await waitFor(() => wSlli.location.search === '?ext=RV32I&insn=SRAI');
+  assert.equal(wSlli.location.search, '?ext=RV32I&insn=SRAI');
+
+  // Zclsd's RV32 register-pair load must not inherit RV64 C.LD's mapping.
+  dSlli.querySelector('#ext-Zclsd .ext-tile-primary')?.click();
+  const zclsdChip = await waitFor(() => button(cPanel, 'C.LD.RV32'));
+  assert.ok(zclsdChip, 'C.LD.RV32 chip missing');
+  zclsdChip.click();
+  await waitFor(() => cPanel.textContent.includes('C.LD.RV32'));
+  assert.ok(
+    !cPanel.textContent.includes('RV64/128 Only.'),
+    'Zclsd C.LD.RV32 must not inherit RV64 C.LD mapping',
   );
   noErrors(eSlli);
 });
@@ -1081,7 +1327,7 @@ test('undoing a UDB import restores the profile, lock, and custom-from-profile s
 const savedBuilder = (window) =>
   JSON.parse(window.localStorage.getItem('riscv-landscape-builder-state'));
 
-const startFromRva23 = async () => {
+const startFromProfile = async (name = 'RVA23') => {
   const view = await mount('https://example.test/');
   const { window, document } = view;
   byLabel(document, 'ISA Configuration Builder mode').click();
@@ -1089,13 +1335,13 @@ const startFromRva23 = async () => {
     document.querySelector('[data-tooltip="Start the configuration from a supported profile"]'),
   );
   menu.click();
-  const rva23 = await waitFor(() =>
-    [...document.querySelectorAll('.builder-menu button')].find((b) =>
-      /^RVA23\d+ extensions$/.test(b.textContent.trim()),
+  const item = await waitFor(() =>
+    [...document.querySelectorAll('.builder-menu button')].find(
+      (b) => b.textContent.trim().startsWith(name) && !b.textContent.includes(`${name}.`),
     ),
   );
-  rva23.click();
-  await waitFor(() => savedBuilder(window)?.seedProfile === 'RVA23');
+  item.click();
+  await waitFor(() => savedBuilder(window)?.seedProfile === name);
   return view;
 };
 
@@ -1128,7 +1374,7 @@ const releaseAndSwapToRv32i = async ({ window, document }) => {
 };
 
 test('a locked profile refuses a base swap from the grid (#790)', async () => {
-  const view = await startFromRva23();
+  const view = await startFromProfile('RVA23');
   const before = savedBuilder(view.window);
   addRv32iFromGrid(view.document);
   await assertSwapBlocked(view, before);
@@ -1136,7 +1382,7 @@ test('a locked profile refuses a base swap from the grid (#790)', async () => {
 });
 
 test('a locked profile refuses a base swap from the builder search (#790)', async () => {
-  const view = await startFromRva23();
+  const view = await startFromProfile('RVA23');
   const { window, document } = view;
   const before = savedBuilder(window);
   const studio = await openStudio(document);
@@ -1158,7 +1404,8 @@ test('a locked profile refuses a base swap from the builder search (#790)', asyn
 });
 
 test('releasing the profile allows the base swap again (#790)', async () => {
-  const view = await startFromRva23();
+  // RVA23 carries RV64-only extensions (Sv39, Ssnpm, Ssu64xl); use RVI20U64 so RV32I is valid.
+  const view = await startFromProfile('RVI20U64');
   await releaseAndSwapToRv32i(view);
   const after = savedBuilder(view.window);
   assert.ok(after.workspaceIds.includes('RV32I'), 'RV32I was not added');
@@ -1168,9 +1415,11 @@ test('releasing the profile allows the base swap again (#790)', async () => {
 });
 
 test('re-locking stays released when the base cannot be restored (#790)', async () => {
-  const view = await startFromRva23();
+  const view = await startFromProfile('RVI20U64');
   const { window, document } = view;
   const studio = await releaseAndSwapToRv32i(view);
+  byLabel(document, 'Add Zilsd to ISA Configuration Builder').click();
+  await waitFor(() => savedBuilder(window).workspaceIds.includes('Zilsd'));
   button(studio, 'Released').click();
   await waitFor(() => /Architecturally Invalid|Re-locked/.test(document.body.textContent));
   const after = savedBuilder(window);
@@ -1179,6 +1428,6 @@ test('re-locking stays released when the base cannot be restored (#790)', async 
   assert.ok(!after.workspaceIds.includes('RV64I'), 'RV64I was added');
   assert.equal(button(studio, 'Locked'), undefined, 'the header shows the profile as locked');
   assert.equal(button(studio, 'Released').getAttribute('aria-pressed'), 'false');
-  assert.doesNotMatch(document.body.textContent, /Re-locked RVA23/);
+  assert.doesNotMatch(document.body.textContent, /Re-locked RVI20U64/);
   noErrors(view.errors);
 });

@@ -2,10 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { definedByXlen } from '../src/instructionMetadata.js';
 import {
   accessInfo,
   conditionTerms,
+  csrAvailableXlens,
   csrDependsOnXlen,
   csrFields,
   csrRows,
@@ -127,24 +127,61 @@ test('conditions become short terms and drop the XLEN already chosen', () => {
   ]);
 });
 
+test('RV32-only CSRs such as pmpcfg1 and mcycleh restrict width and hide the RV64 layout', () => {
+  const pmpcfg1 = csrOf('Sm', 'pmpcfg1');
+  assert.deepEqual(csrAvailableXlens(pmpcfg1), [32]);
+  assert.equal(csrDependsOnXlen(pmpcfg1), false);
+  assert.equal(csrWidth(pmpcfg1, 32), 32);
+  assert.equal(csrWidth(pmpcfg1, 64), 32);
+  assert.deepEqual(csrFields(pmpcfg1, 64).fields, []);
+  assert.equal(csrFields(pmpcfg1, 32).fields.length, 4);
+  assert.equal(csrRows(csrFields(pmpcfg1, 32).fields, 32).length, 1);
+
+  const mcycleh = csrOf('Sm', 'mcycleh');
+  assert.deepEqual(csrAvailableXlens(mcycleh), [32]);
+  assert.equal(csrDependsOnXlen(mcycleh), false);
+  assert.deepEqual(csrFields(mcycleh, 64).fields, []);
+  assert.equal(csrFields(mcycleh, 32).fields.length, 1);
+
+  const mstatus = csrOf('Sm', 'mstatus');
+  assert.deepEqual(csrAvailableXlens(mstatus), [32, 64]);
+  assert.equal(csrDependsOnXlen(mstatus), true);
+});
+
+test('conditionTerms formats parameter inequalities and preserves XLEN for register conditions', () => {
+  assert.deepEqual(conditionTerms({ param: { name: 'NUM_PMP_ENTRIES', greaterThan: 0 } }), [
+    'NUM_PMP_ENTRIES > 0',
+  ]);
+  assert.deepEqual(
+    conditionTerms({
+      allOf: [
+        { extension: { name: 'Sm' } },
+        { xlen: 32 },
+        { param: { name: 'NUM_PMP_ENTRIES', greaterThan: 16 } },
+      ],
+    }),
+    ['Sm', 'RV32', 'NUM_PMP_ENTRIES > 16'],
+  );
+});
+
 test('a CSR is tied to one XLEN by its UDB condition, not by its width', () => {
   // Smsdia: Supervisor Domains v0.9, smsdia.adoc, has the two high halves only
   // when MXLEN is 32. pmpcfg1 is illegal on RV64 (norm:pmp_cfg_rv64_illegal),
   // though its length is MXLEN; fcsr is 32 bits wide and on both.
   for (const [ext, name, length, only] of [
-    ['Smsdia', 'msideiph', '32', 32],
-    ['Smsdia', 'msideieh', '32', 32],
-    ['Sm', 'mcycleh', '32', 32],
-    ['Smdbltrp', 'mstatush', '32', 32],
-    ['Sm', 'pmpcfg1', 'MXLEN', 32],
-    ['Smsdia', 'msideip', '64', null],
-    ['Smsdia', 'msideie', '64', null],
-    ['Sm', 'pmpcfg0', 'MXLEN', null],
-    ['F', 'fcsr', '32', null],
+    ['Smsdia', 'msideiph', '32', [32]],
+    ['Smsdia', 'msideieh', '32', [32]],
+    ['Sm', 'mcycleh', '32', [32]],
+    ['Smdbltrp', 'mstatush', '32', [32]],
+    ['Sm', 'pmpcfg1', 'MXLEN', [32]],
+    ['Smsdia', 'msideip', '64', [32, 64]],
+    ['Smsdia', 'msideie', '64', [32, 64]],
+    ['Sm', 'pmpcfg0', 'MXLEN', [32, 64]],
+    ['F', 'fcsr', '32', [32, 64]],
   ]) {
     const csr = csrOf(ext, name);
     assert.equal(String(csr.length), length, `${name} length`);
-    assert.equal(definedByXlen(csr.defined_by), only, name);
+    assert.deepEqual(csrAvailableXlens(csr), only, name);
   }
   assert.equal(csrDependsOnXlen(csrOf('Sm', 'pmpcfg1')), false, 'no width choice for pmpcfg1');
   assert.equal(csrDependsOnXlen(csrOf('Sm', 'pmpcfg0')), true);
