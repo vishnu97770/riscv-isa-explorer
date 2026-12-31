@@ -49,6 +49,7 @@ a row here and a test behind it.
 | Deciding which UDB extensions the catalogue lacks may be imported | `scripts/udb-discovery.cjs`, `scripts/udb-discovery-scope.json` | `udb-discovery` |
 | An import that would be incomplete stops, and a failed sync leaves no data file changed | `scripts/sync_udb_extensions.cjs`, `scripts/seed-dependency-graph.mjs`, `integration/run-syncs.sh` | `udb-discovery` |
 | An approved extension that UDB drops, renames or breaks later stops the sync | `scripts/udb-discovery.cjs`, `scripts/udb-discovery-scope.json`, `scripts/sync_udb_extensions.cjs`, `scripts/seed-dependency-graph.mjs` | `udb-lifecycle` |
+| The five syncs publish all their files or none, also after a crash | `integration/run-syncs.sh`, `integration/validate-staged.mjs` | `staged-syncs`, `udb-discovery` |
 | Opcodes drift report | `scripts/check-opcodes-drift.mjs` | `opcodes-drift` |
 | Releasing issue assignments with no activity for 30 days (daily, `release-stale-claims.yml`) | `scripts/release-stale-claims.mjs` | `release-stale-claims` |
 | Labelling pull requests with unsigned commits and explaining how to sign (`unsigned-commits.yml`) | `scripts/unsigned-commits.mjs` | `unsigned-commits` |

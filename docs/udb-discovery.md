@@ -114,8 +114,12 @@ an approved extension that would arrive incomplete:
 | it requires an extension UDB does not have | the seeder |
 | any CSR file is unreadable, as it could be the new extension's | the extension sync |
 
-`integration/run-syncs.sh` runs all five syncs, and puts every data file back if one
-fails. Run separately, an earlier sync's files stay written.
+`integration/run-syncs.sh` runs all five syncs on a copy in `.cache/udb-sync`. It replaces
+the data files only when every sync succeeded and `integration/validate-staged.mjs` found
+that they fit together: every catalogue entry and requirement is in the graph, and every
+approved extension is there with its CSRs. So a failed run never touches `src/`. If a run
+is killed while it replaces the files, the next one first puts the old ones back; until
+then `src/` can hold some of each. Run separately, an earlier sync's files stay written.
 
 Some gaps may be correct, so the sync only lists them, under `Check by hand`: a
 ratified extension without a ratification date, and one without CSRs whose rule has no
