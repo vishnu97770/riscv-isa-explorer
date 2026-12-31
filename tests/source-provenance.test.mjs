@@ -233,7 +233,7 @@ test('a file edited after the commit is refused, not credited to it', (t) => {
 
 test('run-syncs.sh gives every sync both commits, and leaves what they write alone', (t) => {
   const w = forked(t);
-  for (const name of ['run-syncs.sh', 'versions.env']) {
+  for (const name of ['run-syncs.sh', 'validate-staged.mjs', 'versions.env']) {
     w.write(`integration/${name}`, fs.readFileSync(path.join(root, 'integration', name), 'utf8'));
   }
   w.write(
@@ -242,6 +242,8 @@ test('run-syncs.sh gives every sync both commits, and leaves what they write alo
       `UDB_FORK_REPO=https://github.com/${FORK}.git\nUDB_FORK_COMMIT=${w.fork}\n` +
       'EXPLORER_OFFICIAL_UDB_COMMIT=none\n',
   );
+  // The stand-ins below write no catalogue, so none of its extensions can be approved.
+  w.write('scripts/udb-discovery-scope.json', '{}');
   const outputs = {
     'sync_udb_extensions.cjs': 'riscv_extensions',
     'seed-dependency-graph.mjs': 'isa-dependency-graph',
@@ -253,7 +255,7 @@ test('run-syncs.sh gives every sync both commits, and leaves what they write alo
     w.write(
       `scripts/${script}`,
       `import('node:fs').then((fs) =>
-        fs.writeFileSync('src/${output}.json', process.argv.slice(2).join(' ')));`,
+        fs.writeFileSync('src/${output}.json', JSON.stringify(process.argv.slice(2).join(' '))));`,
     );
   }
   const run = spawnSync('bash', ['integration/run-syncs.sh', '.', 'udb'], {

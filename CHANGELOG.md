@@ -21,15 +21,18 @@ someone silently. Each release below records its catalogue size.
   halves, the MSDEI bit (14) in `mip`, `mie`, `sip`, `sie` and `mideleg`, and the
   `NUM_SUPERVISOR_INTERRUPT_DOMAINS` parameter, all from UDB. `MIDELEG_DELEGATABLE`
   now allows bit 14 when Smsdia is selected.
+- **`integration/run-syncs.sh` builds the data files in a copy**, checks that they fit
+  together, and only then replaces the ones in `src/`. Before, it changed them in place
+  and put a backup back on failure, which a killed run never reached.
 - **Every UDB sync checks the approved extensions again**, not only when they are first
   added. One that UDB drops, breaks or takes a CSR from now stops the sync; before, its
   old data stayed without a word. Removing or renaming one needs a rule in
   `scripts/udb-discovery-scope.json`, which now lists Smsd, Smsdia, Smgeien and Smijt.
 - **The UDB sync can add extensions the catalogue lacks**, once they are approved in
-  `scripts/udb-discovery-scope.json`. An
-  approved extension that would arrive incomplete stops the sync, and
-  `integration/run-syncs.sh` puts every data file back when a sync fails. See
-  `docs/udb-discovery.md`, and `docs/udb-discovery-demo.md` for a run on a real one.
+  `scripts/udb-discovery-scope.json`. An approved extension that would arrive
+  incomplete stops the sync. See `docs/udb-discovery.md`, and
+  `docs/udb-discovery-demo.md` for a run on a real one. `docs/target-extensions-demo.md`
+  imports Smsd, Smsdia, Smgeien and Smijt into the official data from nothing.
 - **Smijt (Interrupt jump table at Machine level) is in the catalogue**, with its
   `mijt` CSR and the `MIJT_BASE_ALIGNMENT` and `MIJT_SHAMT_LEGAL_VALUES` parameters
   from UDB. `MTVEC_MODES` now offers mode 3, which needs Smijt.

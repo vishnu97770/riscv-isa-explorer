@@ -490,6 +490,8 @@ test('when one of the five syncs fails, run-syncs.sh puts every data file back',
   );
   const script = path.join(dir, 'integration/run-syncs.sh');
   fs.copyFileSync(path.join(root, 'integration/run-syncs.sh'), script);
+  const validator = 'integration/validate-staged.mjs';
+  fs.copyFileSync(path.join(root, validator), path.join(dir, validator));
 
   const syncs = [
     ['sync_udb_extensions.cjs', 'riscv_extensions'],
@@ -501,9 +503,9 @@ test('when one of the five syncs fails, run-syncs.sh puts every data file back',
   const data = () => syncs.map(([, f]) => fs.readFileSync(path.join(dir, `src/${f}.json`), 'utf8'));
   const run = (failing) => {
     for (const [name, output] of syncs) {
-      fs.writeFileSync(path.join(dir, `src/${output}.json`), 'old');
+      fs.writeFileSync(path.join(dir, `src/${output}.json`), '"old"');
       const write = `import('node:fs').then((fs) => {
-        fs.writeFileSync('src/${output}.json', 'new');
+        fs.writeFileSync('src/${output}.json', '"new"');
         process.exitCode = ${name === failing ? 1 : 0};
       });`;
       fs.writeFileSync(path.join(dir, 'scripts', name), write);
@@ -512,12 +514,12 @@ test('when one of the five syncs fails, run-syncs.sh puts every data file back',
   };
 
   assert.equal(run(null).status, 0);
-  assert.deepEqual(data(), Array(5).fill('new'));
+  assert.deepEqual(data(), Array(5).fill('"new"'));
   for (const [name] of syncs) {
     const { status, stderr } = run(name);
     assert.equal(status, 1, name);
     assert.match(stderr, /data files are as they were/, name);
-    assert.deepEqual(data(), Array(5).fill('old'), name);
+    assert.deepEqual(data(), Array(5).fill('"old"'), name);
   }
 });
 
