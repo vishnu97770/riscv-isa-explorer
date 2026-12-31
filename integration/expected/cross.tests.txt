@@ -9,3 +9,5 @@ SKIP  every UDB record comes from the commit it cites, compared by contents  [ne
 SKIP  every example assembles  [set RISCV_CLANG to run]
 SKIP  every intrinsic example compiles to its instruction  [set RISCV_CLANG to run]
 SKIP  every intrinsic example under a vector subset compiles  [set RISCV_CLANG to run]
+SKIP  the graph check detects conditional dependency drift  [UDB is not at the commit the graph came from]
+SKIP  the graph check reports changes to committed constraints  [UDB is not at the commit the graph came from]

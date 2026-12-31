@@ -119,18 +119,21 @@ test('the UDB-derived files regenerate byte for byte from the pinned commit', (t
   }
 });
 
+// This fork's graph has extensions that only its UDB fork defines.
+const graphCommit = (graph.sources['udb-fork'] ?? graph.sources.udb).commit;
+
 test('the graph check reports changes to committed constraints', async (t) => {
   if (!haveUdb) return t.skip('no riscv-unified-db checkout (CI clones one at the pinned commit)');
   const head = spawnSync('git', ['-C', UDB, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
-  if (head.stdout?.trim() !== graph.sources.udb.commit) {
-    return t.skip('UDB is not at the pinned commit');
+  if (head.stdout?.trim() !== graphCommit) {
+    return t.skip('UDB is not at the commit the graph came from');
   }
 
   const fixture = fs.mkdtempSync(path.join(root, '.graph-check-'));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
   const script = 'scripts/seed-dependency-graph.mjs';
-  for (const file of [script, 'src/riscv_extensions.json']) {
-    fs.cpSync(path.join(root, file), path.join(fixture, file));
+  for (const item of ['scripts', 'src/riscv_extensions.json']) {
+    fs.cpSync(path.join(root, item), path.join(fixture, item), { recursive: true });
   }
   const check = (edit, message) => {
     const nodes = structuredClone(graph.nodes);
@@ -183,8 +186,8 @@ test('the graph check detects conditional dependency drift', (t) => {
   if (revision.status !== 0 || !/^[0-9a-f]{40}$/.test(head)) {
     return t.skip('cannot verify the UDB revision: git rev-parse HEAD did not return a valid SHA');
   }
-  if (head !== graph.sources.udb.commit) {
-    return t.skip(`UDB checkout is at ${head}, not the pinned ${graph.sources.udb.commit}`);
+  if (head !== graphCommit) {
+    return t.skip('UDB is not at the commit the graph came from');
   }
 
   const fixtureRoot = fs.mkdtempSync(path.join(tmpdir(), 'udb-conditional-drift-'));
