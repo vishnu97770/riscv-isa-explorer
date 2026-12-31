@@ -31,7 +31,7 @@ Nobody edits the generated JSON after step 1.
 
 ## Output
 
-Recorded on 2026-12-31 with UDB at `15ca377b`:
+Recorded on 2026-12-31 with UDB at `492c1ddd`:
 
 ```text
 Before:
@@ -46,10 +46,10 @@ After the first run:
   parameters  MCID_WIDTH, MSTATEEN0_SRMCFG_TYPE, RCID_WIDTH
   the same CSRs, dependencies and parameters as the committed data
 After the second run: every byte the same
-  063a5154cb70  src/riscv_extensions.json
-  0417417e6b6a  src/isa-dependency-graph.json
-  4d39ed25ed68  src/isa-params.json
-  e0b255a3a2f4  src/instruction-metadata.json
+  503c9516514c  src/riscv_extensions.json
+  2761d9c1469d  src/isa-dependency-graph.json
+  de8be45f9c6b  src/isa-params.json
+  547fb55ec724  src/instruction-metadata.json
   4ed96c8db77c  src/profile-optional.json
 
 Incomplete imports:

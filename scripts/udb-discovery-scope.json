@@ -2,7 +2,7 @@
   "Smsd": {
     "category": "s_mem",
     "allowDraft": true,
-    "csrs": []
+    "csrs": ["msdcfg"]
   },
   "Smsdia": {
     "category": "s_interrupt",

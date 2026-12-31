@@ -10,7 +10,7 @@
     },
     "udb-fork": {
       "repo": "vishnu97770/riscv-unified-db",
-      "commit": "15ca377bf36c6d348096739d0d26ba882d259c2c",
+      "commit": "492c1ddd05cee638ba1e43ff1161d50be0353c7d",
       "path": "spec/std/isa/ext"
     },
     "isa-manual": {
@@ -27,7 +27,7 @@
   },
   "generatedFrom": {
     "repo": "vishnu97770/riscv-unified-db",
-    "commit": "15ca377bf36c6d348096739d0d26ba882d259c2c"
+    "commit": "492c1ddd05cee638ba1e43ff1161d50be0353c7d"
   },
   "nodes": {
     "A": {

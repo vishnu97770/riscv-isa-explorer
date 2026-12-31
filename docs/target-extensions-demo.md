@@ -41,7 +41,7 @@ and a hash of each file in `src/`, before and after.
 Recorded on 2026-12-31:
 
 ```text
-Official Explorer ff492cb4, UDB fork 15ca377b
+Official Explorer ff492cb4, UDB fork 492c1ddd
 
 Before:
   Smsd: absent
@@ -52,6 +52,7 @@ Before:
 After one sync:
   Smsd: 0.9.0 frozen
     requires    Sm
+    CSR         msdcfg 0x74e: SIDN 5-0
     parameters  none
   Smsdia: 0.9.0 frozen
     requires    Smsd

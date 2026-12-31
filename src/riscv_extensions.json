@@ -6585,7 +6585,7 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/H/hgeie.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hgeie.yaml",
           "defined_by": {
             "extension": {
               "name": "H"
@@ -6607,7 +6607,7 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/H/hgeip.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hgeip.yaml",
           "defined_by": {
             "extension": {
               "name": "H"
@@ -6734,7 +6734,7 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/H/hip.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/H/hip.yaml",
           "defined_by": {
             "extension": {
               "name": "H"
@@ -8253,7 +8253,7 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/mideleg.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mideleg.yaml",
           "defined_by": {
             "extension": {
               "anyOf": [
@@ -8893,7 +8893,7 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/sie.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/sie.yaml",
           "defined_by": {
             "extension": {
               "name": "S"
@@ -8957,7 +8957,7 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/sip.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/sip.yaml",
           "defined_by": {
             "extension": {
               "name": "S"
@@ -26234,7 +26234,7 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/mideleg.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mideleg.yaml",
           "defined_by": {
             "extension": {
               "anyOf": [
@@ -26370,7 +26370,7 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/mie.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mie.yaml",
           "defined_by": {
             "extension": {
               "name": "Sm"
@@ -26556,7 +26556,7 @@
               }
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/mip.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mip.yaml",
           "defined_by": {
             "extension": {
               "name": "Sm"
@@ -27316,7 +27316,7 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/mtvec.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/mtvec.yaml",
           "defined_by": {
             "extension": {
               "name": "Sm"
@@ -85248,7 +85248,33 @@
       "type": "privileged",
       "behavior": "The `Smsd` extension provides Machine-level Supervisor Domains support,\nallowing M-mode firmware (the Root Domain Security Manager) to partition\nphysical memory permissions per supervisor domain via Memory Protection\nTables (MPT), assign hart-local Supervisor Domain Identifiers (`SDID`),",
       "version": "0.9.0",
-      "state": "frozen"
+      "state": "frozen",
+      "csrs": {
+        "msdcfg": {
+          "address": "0x74e",
+          "priv_mode": "M",
+          "length": "MXLEN",
+          "desc": "Machine Supervisor Domain Configuration",
+          "defined_by": {
+            "extension": {
+              "name": "Smsd"
+            }
+          },
+          "fields": {
+            "SIDN": {
+              "bits": "5-0",
+              "type": "dynamic",
+              "reset": "dynamic",
+              "defined_by": {
+                "extension": {
+                  "name": "Smsdia"
+                }
+              }
+            }
+          },
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsd/msdcfg.yaml"
+        }
+      }
     },
     {
       "id": "Smmpm",
@@ -86033,7 +86059,7 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/Smijt/mijt.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smijt/mijt.yaml",
           "defined_by": {
             "extension": {
               "name": "Smijt"
@@ -89494,7 +89520,7 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/Smsdia/msideie.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsdia/msideie.yaml",
           "defined_by": {
             "extension": {
               "name": "Smsdia"
@@ -89513,7 +89539,7 @@
               "reset": "UNDEFINED_LEGAL"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/Smsdia/msideieh.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsdia/msideieh.yaml",
           "defined_by": {
             "allOf": [
               {
@@ -89539,7 +89565,7 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/Smsdia/msideip.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsdia/msideip.yaml",
           "defined_by": {
             "extension": {
               "name": "Smsdia"
@@ -89558,7 +89584,7 @@
               "reset": "0"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/Smsdia/msideiph.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smsdia/msideiph.yaml",
           "defined_by": {
             "allOf": [
               {
@@ -89606,7 +89632,7 @@
               "reset": "dynamic"
             }
           },
-          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/15ca377bf36c6d348096739d0d26ba882d259c2c/spec/std/isa/csr/Smgeien/mgeien.yaml",
+          "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/csr/Smgeien/mgeien.yaml",
           "defined_by": {
             "extension": {
               "name": "Smgeien"

@@ -3083,8 +3083,8 @@
       }
     },
     "assembly": "xd, csr, xs1",
-    "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/inst/Zicsr/csrrw.yaml",
-    "source_revision": "e62dde909d82676752d685c4084baace5140052d"
+    "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/inst/Zicsr/csrrw.yaml",
+    "source_revision": "492c1ddd05cee638ba1e43ff1161d50be0353c7d"
   },
   "csrrwi": {
     "long_name": "Atomic Read/Write CSR Immediate",
@@ -3095,8 +3095,8 @@
       }
     },
     "assembly": "xd, csr, imm",
-    "source": "https://github.com/riscv/riscv-unified-db/blob/e62dde909d82676752d685c4084baace5140052d/spec/std/isa/inst/Zicsr/csrrwi.yaml",
-    "source_revision": "e62dde909d82676752d685c4084baace5140052d"
+    "source": "https://github.com/vishnu97770/riscv-unified-db/blob/492c1ddd05cee638ba1e43ff1161d50be0353c7d/spec/std/isa/inst/Zicsr/csrrwi.yaml",
+    "source_revision": "492c1ddd05cee638ba1e43ff1161d50be0353c7d"
   },
   "ctz": {
     "long_name": "Count trailing zero bits",

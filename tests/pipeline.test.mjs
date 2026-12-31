@@ -51,16 +51,6 @@ test('every UDB-derived file points at the same upstream commit', () => {
   assert.equal(params.sources.udb.commit, pin, 'isa-params.json');
   assert.equal(params.sources.udb.branch, 'main', 'isa-params.json branch');
 
-  const revisions = new Set(
-    Object.values(metadata)
-      .map((m) => m.source_revision)
-      .filter(Boolean),
-  );
-  assert.deepEqual([...revisions], [pin], 'instruction-metadata.json source_revision');
-  for (const [name, m] of Object.entries(metadata)) {
-    if (m.source) assert.ok(m.source.includes(`/blob/${pin}/`), `${name}: ${m.source}`);
-  }
-
   // A CSR from an experimental fork links to that fork (docs/udb-source-links.md).
   // The official links still share the pin, and one fork commit supplies the rest.
   const official = new Set();
@@ -81,8 +71,21 @@ test('every UDB-derived file points at the same upstream commit', () => {
   const pins = fs.readFileSync(path.join(root, 'integration', 'versions.env'), 'utf8');
   const pinned = (name) => pins.match(new RegExp(`^${name}=(.+)$`, 'm'))[1];
   const fork = pinned('UDB_FORK_REPO').match(/github\.com\/(.+)\.git$/)[1];
-  assert.deepEqual([...forks], [`${fork}@${pinned('UDB_FORK_COMMIT')}`], 'fork CSR source links');
+  const forkPin = pinned('UDB_FORK_COMMIT');
+  assert.deepEqual([...forks], [`${fork}@${forkPin}`], 'fork CSR source links');
   assert.equal(pinned('UDB_COMMIT'), pin, 'integration/versions.env UDB_COMMIT');
+
+  // An instruction the fork changed links to the fork in the same way. No third
+  // commit is allowed, and the recorded revision is the one in the link.
+  const allowed = {
+    [pin]: `https://github.com/${graph.sources.udb.repo}/blob/${pin}/`,
+    [forkPin]: `https://github.com/${fork}/blob/${forkPin}/`,
+  };
+  for (const [name, m] of Object.entries(metadata)) {
+    const base = allowed[m.source_revision];
+    assert.ok(base, `${name}: unexpected source_revision ${m.source_revision}`);
+    assert.ok(m.source.startsWith(`${base}spec/std/isa/inst/`), `${name}: ${m.source}`);
+  }
 });
 
 test('the UDB-derived files regenerate byte for byte from the pinned commit', (t) => {
