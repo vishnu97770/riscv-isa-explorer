@@ -306,7 +306,10 @@ Then `npm run sync` and `npm run check`.
   crawlers, which mostly do not run JavaScript. Nothing is committed and no
   sync step is needed: a new catalogue entry gets its page on the next deploy.
   A new catalogue field shows up there only if the template renders it.
-  `tests/static-pages.test.mjs` guards coverage, escaping and the sitemap.
+  An id in `RENAMED_EXTENSION_IDS` (`src/permalinks.js`) also gets a redirect
+  at its old address, left out of the sitemap and the index (#858).
+  `tests/static-pages.test.mjs` guards coverage, escaping, the redirects and
+  the sitemap.
 - **The pocket guide PDFs are printed only in the deploy job**, with the
   runner's Chrome (`npm run guide:pdf`, after the build). The build writes
   only the HTML (`dist/pocket-guide/*.html`), so PR CI and `npm run dev` have
@@ -325,7 +328,9 @@ Then `npm run sync` and `npm run check`.
   compiles every intrinsic, when `RISCV_CLANG` names a RISC-V clang (CI's
   distro clang is too old, so it is opt-in: run it after a sync). A UDB
   template that is simply wrong goes in `ASSEMBLY_FIXES`, which the tests
-  fail on once upstream is fixed. Compiler Explorer links are pinned to
+  fail on once upstream is fixed. A UDB description that is wrong for an RV32
+  row (`c.ldsp.rv32`) goes in `RV64_FORM_TEXT` (`src/instructionMetadata.js`),
+  and the row shows the reason instead. Compiler Explorer links are pinned to
   clang 23.1; extensions it only takes as experimental are listed in
   `COMPILER_EXPLORER_UNSUPPORTED` and get no link.
   `tests/toolchain-support.test.mjs` checks that list against

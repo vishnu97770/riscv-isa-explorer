@@ -89,6 +89,29 @@ test('umbrella members all exist', () => {
   );
 });
 
+test('umbrella members match what the dependency graph says they require', () => {
+  // The sync fills an umbrella from its members, so a wrong member brings in
+  // instructions the extension does not have. Zk listed Zks, and with it the
+  // SM3 and SM4 instructions (#874).
+  const { nodes } = JSON.parse(
+    fs.readFileSync(path.join(here, '..', 'src', 'isa-dependency-graph.json'), 'utf8'),
+  );
+  const umbrellas = entries.filter((e) => (e.members || []).length > 0);
+  assert.ok(umbrellas.length > 0, 'the catalogue has umbrellas');
+  for (const { id, members } of umbrellas) {
+    const required = (nodes[id]?.requires || []).map(({ ext }) => ext);
+    assert.deepEqual([...members].sort(), required.sort(), id);
+  }
+});
+
+test('SM3 and SM4 are listed under Zks and not under Zk', () => {
+  const [zk, zks] = ['Zk', 'Zks'].map((id) => entries.find((e) => e.id === id));
+  for (const mnemonic of ['SM3P0', 'SM3P1', 'SM4ED', 'SM4KS']) {
+    assert.ok(zks.instructions[mnemonic], `Zks must list ${mnemonic}`);
+    assert.equal(zk.instructions[mnemonic], undefined, `Zk must not list ${mnemonic}`);
+  }
+});
+
 test('CSR coverage does not regress', () => {
   // Ratchet. CSRs come from riscv-unified-db via scripts/sync_udb_extensions.cjs,
   // and the two ways that sync silently under-delivered are worth pinning:
@@ -207,6 +230,25 @@ test('Zbb carries both width-specific encodings of ZEXT.H', () => {
     '0x8004033',
     'RV32 ZEXT.H is pack rd, rs1, x0',
   );
+});
+
+test('Zfbfmin lists the half-precision loads, stores and moves it shares with Zfhmin', () => {
+  const [zfbfmin, zfhmin] = ['Zfbfmin', 'Zfhmin'].map((id) => entries.find((e) => e.id === id));
+  const shared = ['FLH', 'FMV.H.X', 'FMV.X.H', 'FSH'];
+  assert.deepEqual(
+    Object.keys(zfbfmin.instructions).sort(),
+    ['FCVT.BF16.S', 'FCVT.S.BF16', ...shared].sort(),
+  );
+  for (const mnemonic of shared) {
+    assert.deepEqual(zfbfmin.instructions[mnemonic], zfhmin.instructions[mnemonic], mnemonic);
+  }
+  // The binary16 conversions stay with Zfhmin, and the BF16 ones with Zfbfmin.
+  for (const mnemonic of ['FCVT.S.H', 'FCVT.H.S']) {
+    assert.ok(zfhmin.instructions[mnemonic], `Zfhmin must list ${mnemonic}`);
+  }
+  for (const mnemonic of ['FCVT.BF16.S', 'FCVT.S.BF16']) {
+    assert.equal(zfhmin.instructions[mnemonic], undefined, `Zfhmin must not list ${mnemonic}`);
+  }
 });
 
 test('Zcmt separates CM.JT from CM.JALT', () => {
@@ -458,6 +500,15 @@ test('amocas.b and amocas.h are listed under both extensions they need', () => {
   for (const mnemonic of ['AMOCAS.W', 'AMOCAS.D', 'AMOCAS.Q']) {
     assert.equal(zabha.instructions[mnemonic], undefined, `${mnemonic} needs only Zacas`);
   }
+});
+
+test('hinval.vvma and hinval.gvma are listed under both extensions they need', () => {
+  const [h, svinval] = ['H', 'Svinval'].map((id) => entries.find((e) => e.id === id));
+  for (const mnemonic of ['HINVAL.VVMA', 'HINVAL.GVMA']) {
+    assert.ok(svinval.instructions[mnemonic], `Svinval must list ${mnemonic} (#857)`);
+    assert.deepEqual(svinval.instructions[mnemonic], h.instructions[mnemonic], mnemonic);
+  }
+  assert.equal(svinval.instructions['HFENCE.VVMA'], undefined, 'HFENCE.VVMA needs only H');
 });
 
 test('every profile-optional extension exists in the catalogue', () => {

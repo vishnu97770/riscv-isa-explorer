@@ -52,7 +52,12 @@ const UDB_CSR_DIR = path.join(udbRoot, 'spec', 'std', 'isa', 'csr');
 // everything. Count them and fail the run past this threshold so the workflow
 // surfaces a real error instead of reporting "No new extensions found".
 const PARSE_FAILURE_THRESHOLD = 10;
-let parseFailures = 0;
+const parseFailures = new Set();
+
+function recordParseFailure(filepath) {
+  const normalized = path.normalize(path.resolve(filepath));
+  parseFailures.add(process.platform === 'win32' ? normalized.toLowerCase() : normalized);
+}
 
 // ---- YAML helpers ----
 // Minimal parser — handles only the fields we need from UDB's extension and
@@ -258,18 +263,6 @@ function fieldsMapsEqual(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-// The register's own condition, when it says more than which extensions have the
-// CSR: the catalogue already lists it under those. What is left is the XLEN
-// (pmpcfg1 is illegal on RV64) and parameters (NUM_PMP_ENTRIES), which a reader
-// cannot tell from the name or the width.
-function csrCondition(definedBy) {
-  const says = (node) =>
-    node !== null &&
-    typeof node === 'object' &&
-    ('xlen' in node || 'param' in node || Object.values(node).some(says));
-  return says(definedBy) ? definedBy : null;
-}
-
 function buildCsrEntry(csr) {
   // The four existing keys, unchanged. `fields` is appended last (and only when
   // present) so an additive backfill leaves these four byte-identical in the
@@ -280,8 +273,7 @@ function buildCsrEntry(csr) {
     length: normalizeCsrLength(csr.length),
     desc: csr.long_name || '',
   };
-  const condition = csrCondition(csr.definedBy);
-  if (condition) entry.defined_by = condition;
+  if (csr.definedBy) entry.defined_by = csr.definedBy;
   const fields = buildCsrFields(csr.fields);
   if (fields) entry.fields = fields;
   return entry;
@@ -310,7 +302,7 @@ function findCsrs(extId) {
         const csr = YAML.parse(fs.readFileSync(path.join(subdir, f), 'utf8'));
         if (csr && csr.name) csrs[csr.name] = buildCsrEntry(csr);
       } catch (err) {
-        parseFailures++;
+        recordParseFailure(path.join(subdir, f));
         console.warn('  warning: could not parse ' + path.join(subdir, f) + ': ' + err.message);
       }
     }
@@ -330,7 +322,7 @@ function findCsrs(extId) {
         if (csr && csr.name) csrs[csr.name] = buildCsrEntry(csr);
       }
     } catch (err) {
-      parseFailures++;
+      recordParseFailure(path.join(UDB_CSR_DIR, f));
       console.warn('  warning: could not parse ' + path.join(UDB_CSR_DIR, f) + ': ' + err.message);
     }
   }
@@ -341,7 +333,7 @@ function findCsrs(extId) {
 // Sanity floor: fail fast if a UDB directory is missing or holds no YAML at all.
 // This is distinct from PARSE_FAILURE_THRESHOLD, which only counts files that
 // were found and then failed to parse. If UDB renames or moves a directory,
-// readdirSync returns nothing, parseFailures stays 0, and the run would
+// readdirSync returns nothing, parseFailures.size stays 0, and the run would
 // otherwise exit 0 as "No new extensions found" — the exact silent failure the
 // threshold exists to prevent, which it can't catch because zero attempts
 // produce zero failures. The floor catches "never found the files"; the
@@ -404,7 +396,7 @@ const discovery = planDiscovery({
     try {
       return { file, doc: YAML.parse(fs.readFileSync(path.join(UDB_EXT_DIR, file), 'utf8')) };
     } catch (err) {
-      parseFailures++;
+      recordParseFailure(path.join(UDB_EXT_DIR, file));
       return { file, error: err.message };
     }
   }),
@@ -554,7 +546,7 @@ for (const id of gaps) {
   try {
     ext = parseYaml(yamlPath);
   } catch (err) {
-    parseFailures++;
+    recordParseFailure(yamlPath);
     console.warn('  warning: could not parse ' + yamlPath + ': ' + err.message + ' — skipping');
     continue;
   }
@@ -622,8 +614,10 @@ if (updated === 0) {
 
 console.log('');
 console.log('Done. Updated: ' + updated + ', Still missing: ' + stillMissing.length);
-if (parseFailures > 0) {
-  console.log('Parse failures: ' + parseFailures + ' (threshold ' + PARSE_FAILURE_THRESHOLD + ')');
+if (parseFailures.size > 0) {
+  console.log(
+    'Parse failures: ' + parseFailures.size + ' (threshold ' + PARSE_FAILURE_THRESHOLD + ')',
+  );
 }
 
 // Fail the run if parse failures cross the threshold — a burst almost always
@@ -678,7 +672,7 @@ for (const [id, loc] of entryIndex) {
   try {
     doc = YAML.parse(fs.readFileSync(yamlPath, 'utf8'));
   } catch (err) {
-    parseFailures++;
+    recordParseFailure(yamlPath);
     console.warn('  warning: could not parse ' + yamlPath + ': ' + err.message);
     continue;
   }
@@ -768,10 +762,12 @@ const csrIndex = new Map();
 // Bit-field data is a property of the CSR itself, independent of which extension
 // lists it, so index it once by CSR name. The backfill pass below uses this to
 // add `fields` to CSRs that already exist in the catalog (issue #243).
+const udbCsrNames = new Set();
 const csrFieldsByName = {};
 const csrAddressesByName = {};
 const csrLengthsByName = {};
-const csrConditionsByName = {}; // null: UDB has the CSR, without such a condition
+const csrPrivModesByName = {};
+const csrDefinedByName = {};
 const csrSourcesByName = {};
 const unreadableCsrs = [];
 const csrFiles = walkCsrFiles(UDB_CSR_DIR);
@@ -794,7 +790,7 @@ for (const filepath of csrFiles) {
   try {
     doc = YAML.parse(fs.readFileSync(filepath, 'utf8'));
   } catch (err) {
-    parseFailures++;
+    recordParseFailure(filepath);
     console.warn('  warning: could not parse ' + filepath + ': ' + err.message);
     unreadableCsrs.push(relativeToUdb(filepath));
     continue;
@@ -805,9 +801,11 @@ for (const filepath of csrFiles) {
   }
 
   const entry = buildCsrEntry(doc);
+  udbCsrNames.add(doc.name);
   csrAddressesByName[doc.name] = entry.address;
   csrLengthsByName[doc.name] = entry.length;
-  csrConditionsByName[doc.name] = entry.defined_by ?? null;
+  csrPrivModesByName[doc.name] = entry.priv_mode;
+  if (entry.defined_by) csrDefinedByName[doc.name] = entry.defined_by;
   csrSourcesByName[doc.name] = csrLinks.get(relativeToUdb(filepath));
   if (entry.fields) csrFieldsByName[doc.name] = entry.fields;
   for (const owner of csrOwners(doc.definedBy)) {
@@ -875,7 +873,8 @@ console.log('Version pass: ' + versionsWritten + ' extension(s) gained a version
 // ---- Pass 3: bit-field backfill (issue #243) ----
 //
 // The coverage pass keeps existing CSR entries. This pass refreshes their
-// UDB-derived fields and source links and normalizes their addresses and widths.
+// UDB-derived fields, privilege modes and source links and normalizes their
+// addresses and widths. Descriptions stay as curated.
 // Field data is machine-extracted from UDB end to end — unlike `csrs`, which may
 // hold a hand-curated entry, `fields` has no curation path, so there is nothing
 // to protect from being overwritten. Rather than write once and never touch
@@ -888,7 +887,8 @@ let fieldsBackfilled = 0; // CSRs that had no map and gained one
 let fieldsCorrected = 0; // CSRs whose existing map diverged from UDB and was rewritten
 let addressesCorrected = 0;
 let lengthsCorrected = 0;
-let conditionsChanged = 0;
+let privModesCorrected = 0;
+let definedByUpdated = 0;
 let sourcesAttached = 0;
 let sourcesRemoved = 0;
 const csrsWithoutFields = [];
@@ -909,15 +909,20 @@ for (const [id, loc] of entryIndex) {
       csrEntry.length = 'MXLEN';
       lengthsCorrected++;
     }
-    // A CSR UDB does not have (undefined) keeps what the catalogue says.
-    const condition = csrConditionsByName[csrName];
-    if (
-      condition !== undefined &&
-      JSON.stringify(csrEntry.defined_by ?? null) !== JSON.stringify(condition)
-    ) {
-      if (condition) csrEntry.defined_by = condition;
-      else delete csrEntry.defined_by;
-      conditionsChanged++;
+    const privMode = csrPrivModesByName[csrName];
+    if (privMode && csrEntry.priv_mode !== privMode) {
+      csrEntry.priv_mode = privMode;
+      privModesCorrected++;
+    }
+    const definedBy = csrDefinedByName[csrName];
+    if (definedBy) {
+      if (!csrEntry.defined_by || !fieldsMapsEqual(csrEntry.defined_by, definedBy)) {
+        csrEntry.defined_by = definedBy;
+        definedByUpdated++;
+      }
+    } else if (udbCsrNames.has(csrName) && Object.hasOwn(csrEntry, 'defined_by')) {
+      delete csrEntry.defined_by;
+      definedByUpdated++;
     }
     const source = csrSourcesByName[csrName];
     if (source && csrEntry.source !== source) {
@@ -950,7 +955,8 @@ if (
   fieldsCorrected > 0 ||
   addressesCorrected > 0 ||
   lengthsCorrected > 0 ||
-  conditionsChanged > 0 ||
+  privModesCorrected > 0 ||
+  definedByUpdated > 0 ||
   sourcesAttached > 0 ||
   sourcesRemoved > 0
 )
@@ -965,7 +971,10 @@ console.log(
 );
 console.log('CSR address pass: ' + addressesCorrected + ' address(es) normalized to hexadecimal');
 console.log('CSR length pass: ' + lengthsCorrected + ' XLEN-dependent CSR(s) updated to MXLEN');
-console.log('CSR condition pass: ' + conditionsChanged + ' CSR condition(s) changed to match UDB');
+console.log('CSR privilege pass: ' + privModesCorrected + ' mode(s) corrected to match UDB');
+console.log(
+  'CSR availability pass: ' + definedByUpdated + ' CSR(s) updated availability conditions',
+);
 console.log('CSR provenance pass: ' + sourcesAttached + ' source link(s) pinned to UDB');
 if (sourcesRemoved) console.log('  ' + sourcesRemoved + ' source link(s) removed');
 if (csrsWithoutFields.length) {
@@ -994,10 +1003,10 @@ if (toCheck.length) {
 // This guard runs BEFORE the write: past the threshold, the in-memory catalog is
 // half-synced (real fields silently dropped), so persisting it would corrupt the
 // checked-in data on local runs and stage a bad diff. Abort untouched instead.
-if (parseFailures > PARSE_FAILURE_THRESHOLD) {
+if (parseFailures.size > PARSE_FAILURE_THRESHOLD) {
   console.error(
     'ERROR: ' +
-      parseFailures +
+      parseFailures.size +
       ' YAML parse failures exceed the threshold of ' +
       PARSE_FAILURE_THRESHOLD +
       ' — UDB layout may have changed. Aborting without writing.',

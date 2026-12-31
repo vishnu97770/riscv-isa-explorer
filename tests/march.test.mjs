@@ -22,6 +22,8 @@ import {
   DATA_PROVENANCE,
 } from '../src/marchUtils.js';
 import { buildIsaConfigYaml } from '../src/exportUtils.js';
+import { resolveSelection } from '../src/isaGraph.js';
+import { PROFILES } from '../src/profiles.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const catalog = JSON.parse(readFileSync(join(here, '..', 'src', 'riscv_extensions.json'), 'utf8'));
@@ -155,6 +157,31 @@ test('[defect] F implies Zicsr', () => {
   // encodes the same implication. Absent here, a config with F but no Zicsr
   // resolves without complaint.
   assert.ok(SMART_DEPENDENCIES.F?.includes('Zicsr'), 'SMART_DEPENDENCIES has no F -> Zicsr entry');
+});
+
+test('decoder names the profile when given a profile name (#873)', () => {
+  for (const [name, card] of [
+    ['rvi20u32', 'RVI20U32'],
+    ['rvi20u64', 'RVI20U64'],
+    ['rva20u64', 'RVA20'],
+    ['rva22s64', 'RVA22'],
+    ['RVA23U64', 'RVA23'],
+    ['rvb23u64', 'RVB23'],
+  ]) {
+    assert.ok(PROFILES[card], `${card} is not a profile card`);
+    const p = parseMarchString(name, ALL);
+    assert.deepEqual(p.resolvedIds, [], name);
+    assert.equal(p.warnings.length, 1, name);
+    assert.ok(p.warnings[0].startsWith(`"${name.toLowerCase()}" is a profile name`), p.warnings[0]);
+    assert.ok(p.warnings[0].includes(`Load ${card} from the profile cards`), p.warnings[0]);
+  }
+
+  const extra = parseMarchString('rva22u64_v_zvkng', ALL);
+  assert.match(extra.warnings[0], /^"rva22u64" is a profile name.*Load RVA22 .*then add v, zvkng\.$/);
+
+  for (const s of ['rvfoo', 'rva23u', 'rva23u64zba', 'rva99u64', 'rv_v']) {
+    assert.match(parseMarchString(s, ALL).warnings[0], /Could not parse XLEN/, s);
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -374,12 +401,82 @@ test('the combined catalog filters RV32 and RV64 instructions without losing sha
     assert.equal(mnemonics.has('C.JAL'), rv32, base);
     assert.equal(mnemonics.has('ZEXT.H.RV32'), rv32, `${base}: ZEXT.H.RV32`);
     assert.equal(mnemonics.has('ZEXT.H'), !rv32, `${base}: ZEXT.H`);
+    for (const mnemonic of ['C.SLLI', 'C.SRLI', 'C.SRAI']) {
+      assert.equal(mnemonics.has(`${mnemonic}.RV32`), rv32, `${base}: ${mnemonic}.RV32`);
+      assert.equal(mnemonics.has(mnemonic), !rv32, `${base}: ${mnemonic}`);
+    }
     for (const mnemonic of ['C.ADDIW', 'C.LD', 'C.SDSP', 'RORW']) {
       assert.equal(mnemonics.has(mnemonic), !rv32, `${base}: ${mnemonic}`);
     }
-    for (const mnemonic of ['C.ADDI', 'C.SLLI', 'RORI', 'REV8']) {
+    for (const mnemonic of ['C.ADDI', 'RORI', 'REV8']) {
       assert.ok(mnemonics.has(mnemonic), `${base}: ${mnemonic}`);
     }
+  }
+});
+
+test('RV32 and RV64 use width-specific encodings for C.SLLI, C.SRLI and C.SRAI (#872)', () => {
+  const cases = [
+    [
+      'C.SLLI',
+      '----------------0000----------10',
+      '0x2',
+      '0xf003',
+      ['rd_rs1_n0', 'c_nzuimm6lo'],
+      '0xe003',
+    ],
+    [
+      'C.SRLI',
+      '----------------100000--------01',
+      '0x8001',
+      '0xfc03',
+      ['rd_rs1_p', 'c_nzuimm5'],
+      '0xec03',
+    ],
+    [
+      'C.SRAI',
+      '----------------100001--------01',
+      '0x8401',
+      '0xfc03',
+      ['rd_rs1_p', 'c_nzuimm5'],
+      '0xec03',
+    ],
+  ];
+
+  for (const ext of ['C', 'Zca', 'Zce']) {
+    for (const base of ['RV32I', 'RV32E', 'RV64I', 'RV64E']) {
+      const rv32 = base.startsWith('RV32');
+      const byName = new Map(
+        buildCombinedCatalog([base, ext], ALL, metadata).map((row) => [row.mnemonic, row]),
+      );
+      for (const [name, rv32Enc, match, rv32Mask, rv32Fields, rv64Mask] of cases) {
+        const expected = rv32 ? `${name}.RV32` : name;
+        const absent = rv32 ? name : `${name}.RV32`;
+        const row = byName.get(expected);
+        assert.ok(row, `${base} + ${ext} missing ${expected}`);
+        assert.equal(byName.has(absent), false, `${base} + ${ext} leaked ${absent}`);
+        assert.equal(row.match, match, `${base} + ${ext} ${expected} match`);
+        assert.equal(row.mask, rv32 ? rv32Mask : rv64Mask, `${base} + ${ext} ${expected} mask`);
+        if (rv32) {
+          assert.equal(row.encoding, rv32Enc, `${base} + ${ext} ${expected} encoding`);
+          assert.deepEqual(row.variable_fields, rv32Fields, `${base} + ${ext} ${expected} fields`);
+        }
+      }
+    }
+  }
+
+  const rv32Yaml = buildIsaConfigYaml(['RV32I', 'C'], ALL, {
+    includeInstructions: true,
+    instructionMetadata: metadata,
+  }).yaml;
+  for (const [name, encoding, match, mask] of cases) {
+    const entry = [
+      `  - mnemonic: ${name}.RV32`,
+      `    encoding: "${encoding}"`,
+      `    match: "${match}"`,
+      `    mask: "${mask}"`,
+    ].join('\n');
+    assert.ok(rv32Yaml.includes(`${entry}\n`), `RV32 YAML missing ${name}.RV32 entry`);
+    assert.ok(!rv32Yaml.includes(`  - mnemonic: ${name}\n`), `RV32 YAML leaked ${name}`);
   }
 });
 
@@ -416,26 +513,67 @@ test('the combined catalog lists amocas.b and amocas.h only with both Zabha and 
 });
 
 test('the combined catalog and YAML export list what a selected sub-extension brings (#849)', () => {
-  const count = (...ids) => buildCombinedCatalog(ids, ALL, metadata).length;
-  assert.equal(count('RV32I'), 41);
-  assert.equal(count('RV64I'), 53);
+  const catalogOf = (...ids) => buildCombinedCatalog(ids, ALL, metadata);
+  const names = (rows) => new Set(rows.map(({ mnemonic }) => mnemonic));
+  const base = names(catalogOf('RV64I'));
+  assert.ok(base.has('ADDI') && base.has('LD'));
+  const rv32 = names(catalogOf('RV32I'));
+  assert.ok(rv32.has('ADDI') && !rv32.has('LD'));
 
-  const added = { Zmmul: 5, Zaamo: 18, Zalrsc: 4, Zca: 33, Zve64d: 627, Zkn: 32 };
-  for (const [id, expected] of Object.entries(added)) {
-    const instructions = buildCombinedCatalog(['RV64I', id], ALL, metadata);
-    assert.equal(instructions.length, 53 + expected, `RV64I + ${id}`);
+  // Named instructions rather than totals, so a UDB or riscv-opcodes sync that
+  // adds an instruction does not fail this test.
+  const known = {
+    Zmmul: ['MUL', 'MULH', 'MULHSU', 'MULHU', 'MULW'],
+    Zaamo: ['AMOADD.W', 'AMOADD.D', 'AMOSWAP.W', 'AMOMAXU.D'],
+    Zalrsc: ['LR.W', 'LR.D', 'SC.W', 'SC.D'],
+    Zca: ['C.ADDI', 'C.LW', 'C.LD', 'C.ADDIW'],
+    Zve64d: ['VSETVLI', 'VADD.VV', 'VLE64.V', 'VFADD.VV'],
+    Zkn: ['ANDN', 'ROR', 'CLMUL', 'AES64ES', 'SHA256SUM0'],
+  };
+  for (const [id, expected] of Object.entries(known)) {
+    const instructions = catalogOf('RV64I', id);
+    const listed = names(instructions);
+    for (const mnemonic of base) assert.ok(listed.has(mnemonic), `${id} keeps ${mnemonic}`);
 
-    const fromId = instructions.filter((r) => r.sources.some(({ extId }) => extId === id));
-    assert.equal(fromId.length, expected, `${id} is the source of what it adds`);
+    const fromId = names(instructions.filter((r) => r.sources.some(({ extId }) => extId === id)));
+    for (const mnemonic of expected) {
+      assert.ok(!base.has(mnemonic), `${mnemonic} is not in RV64I`);
+      assert.ok(fromId.has(mnemonic), `${id} brings ${mnemonic}`);
+    }
+
+    // Nothing else comes with it, and nothing is listed twice.
+    assert.equal(instructions.length, base.size + fromId.size, `RV64I + ${id}`);
+
+    // Everything the extension lists is there, except its RV32-only forms.
+    const { instructions: own } = ALL.find((ext) => ext.id === id);
+    for (const [mnemonic, { extension: tags }] of Object.entries(own)) {
+      const rv32Only = tags.every((tag) => tag.startsWith('rv32_'));
+      assert.equal(fromId.has(mnemonic), !rv32Only, `${id}: ${mnemonic}`);
+    }
 
     const { yaml } = buildIsaConfigYaml(['RV64I', id], ALL, {
       includeInstructions: true,
       instructionMetadata: metadata,
     });
-    assert.ok(yaml.includes(`Catalog (${53 + expected} instructions)`), `${id}: YAML count`);
-    for (const { mnemonic } of fromId) {
+    assert.ok(yaml.includes(`Catalog (${instructions.length} instructions)`), `${id}: YAML count`);
+    for (const mnemonic of fromId) {
       assert.ok(yaml.includes(`  - mnemonic: ${mnemonic}\n`), `${id}: ${mnemonic} in the YAML`);
     }
+  }
+});
+
+test('the combined catalog lists for Zk what its members bring, without SM3 and SM4 (#874)', () => {
+  const rows = (ids) => buildCombinedCatalog(ids, ALL, metadata);
+  const names = (ids) => rows(ids).map(({ mnemonic }) => mnemonic);
+  for (const base of ['RV32I', 'RV64I']) {
+    assert.deepEqual(names([base, 'Zk']), names([base, 'Zkn', 'Zkr', 'Zkt']), base);
+
+    const shangmi = rows([base, 'Zk', 'Zks']).filter((r) => /^SM[34]/.test(r.mnemonic));
+    assert.deepEqual(
+      shangmi.map((r) => `${r.mnemonic}: ${r.sources.map((s) => s.extId).join(', ')}`),
+      ['SM3P0: Zks', 'SM3P1: Zks', 'SM4ED: Zks', 'SM4KS: Zks'],
+      base,
+    );
   }
 });
 
@@ -453,6 +591,26 @@ test('the combined catalog lists an instruction once with every selected source'
   }
 });
 
+test('the combined catalog lists flh, fsh and the moves with Zfbfmin, Zfhmin or both (#875)', () => {
+  const half = (ids) =>
+    buildCombinedCatalog(ids, ALL, metadata)
+      .filter(({ mnemonic }) =>
+        /^(FLH|FSH|FMV\.(H\.X|X\.H)|FCVT\..*BF16.*|FCVT\.(S\.H|H\.S))$/.test(mnemonic),
+      )
+      .map(({ mnemonic, sources }) => `${mnemonic}: ${sources.map((s) => s.extId).join(', ')}`);
+  const shared = (from) => ['FLH', 'FMV.H.X', 'FMV.X.H', 'FSH'].map((m) => `${m}: ${from}`);
+  const bf16 = ['FCVT.BF16.S: Zfbfmin', 'FCVT.S.BF16: Zfbfmin'];
+  const binary16 = ['FCVT.H.S: Zfhmin', 'FCVT.S.H: Zfhmin'];
+  for (const base of ['RV32I', 'RV64I']) {
+    const listed = (...ids) => half([base, 'F', ...ids]).sort();
+    assert.deepEqual(listed('Zfbfmin'), [...bf16, ...shared('Zfbfmin')].sort(), base);
+    assert.deepEqual(listed('Zfhmin'), [...binary16, ...shared('Zfhmin')].sort(), base);
+    const both = [...bf16, ...binary16, ...shared('Zfhmin, Zfbfmin')].sort();
+    assert.deepEqual(listed('Zfbfmin', 'Zfhmin'), both, base);
+    assert.deepEqual(listed('Zfhmin', 'Zfbfmin'), both, `${base}, other order`);
+  }
+});
+
 test('a base ISA alone does not list the Zicsr instructions nested in it', () => {
   const csr = (ids) =>
     buildCombinedCatalog(ids, ALL, metadata).filter((r) => r.mnemonic.startsWith('CSRR'));
@@ -460,4 +618,47 @@ test('a base ISA alone does not list the Zicsr instructions nested in it', () =>
     assert.equal(csr([base]).length, 0, base);
     assert.equal(csr([base, 'Zicsr']).length, 6, `${base} + Zicsr`);
   }
+});
+
+test('the combined catalog lists hinval.vvma and hinval.gvma only with both H and Svinval', () => {
+  const privileged = (ids) =>
+    buildCombinedCatalog(['RV64I', 'S', ...ids], ALL, metadata)
+      .filter(({ mnemonic }) => /^(HINVAL|HFENCE|SINVAL)/.test(mnemonic))
+      .map(({ mnemonic, sources }) => `${mnemonic}: ${sources.map((s) => s.extId).join(', ')}`);
+  const hfence = ['HFENCE.GVMA: H', 'HFENCE.VVMA: H'];
+  assert.deepEqual(privileged(['H']), hfence);
+  assert.deepEqual(privileged(['Svinval']), ['SINVAL.VMA: Svinval']);
+  for (const ids of [
+    ['H', 'Svinval'],
+    ['Svinval', 'H'],
+  ]) {
+    assert.deepEqual(privileged(ids), [
+      ...hfence,
+      'HINVAL.GVMA: H, Svinval',
+      'HINVAL.VVMA: H, Svinval',
+      'SINVAL.VMA: Svinval',
+    ]);
+  }
+});
+
+test('the combined catalog gates C.NTL.*, C.SSPUSH/C.SSPOPCHK, and FCVT.H.Q/FCVT.Q.H on both extensions (#871)', () => {
+  const matching = (ids, pattern) =>
+    buildCombinedCatalog(resolveSelection({ selected: ['RV64I', ...ids], base: 'RV64I' }).resolved, ALL, metadata)
+      .map(({ mnemonic }) => mnemonic)
+      .filter((mnemonic) => pattern.test(mnemonic));
+
+  const ntl = ['NTL.ALL', 'NTL.P1', 'NTL.PALL', 'NTL.S1'];
+  const cntl = ['C.NTL.ALL', 'C.NTL.P1', 'C.NTL.PALL', 'C.NTL.S1'];
+  assert.deepEqual(matching(['Zihintntl'], /^(C\.)?NTL\./), ntl);
+  assert.deepEqual(matching(['Zca', 'Zihintntl'], /^(C\.)?NTL\./), [...cntl, ...ntl]);
+  assert.deepEqual(matching(['C', 'Zihintntl'], /^(C\.)?NTL\./), [...cntl, ...ntl]);
+
+  const ss = ['SSPOPCHK', 'SSPUSH'];
+  const css = ['C.SSPOPCHK', 'C.SSPUSH'];
+  assert.deepEqual(matching(['Zicfiss'], /^(C\.)?SS(PUSH|POPCHK)$/), ss);
+  assert.deepEqual(matching(['Zcmop', 'Zicfiss'], /^(C\.)?SS(PUSH|POPCHK)$/), [...css, ...ss]);
+
+  assert.deepEqual(matching(['Zfhmin'], /^FCVT\.(H\.Q|Q\.H)$/), []);
+  assert.deepEqual(matching(['Q', 'Zfhmin'], /^FCVT\.(H\.Q|Q\.H)$/), ['FCVT.H.Q', 'FCVT.Q.H']);
+  assert.deepEqual(matching(['Q', 'Zfh'], /^FCVT\.(H\.Q|Q\.H)$/), ['FCVT.H.Q', 'FCVT.Q.H']);
 });
