@@ -40,8 +40,23 @@ export const DEPENDENCY_GRAPH = graphData;
  * neither in the ISA manual nor modelled by unified-db. SPMP is the case that
  * forced it: ratified 8/2026, absent from UDB, and its dependency on Sscsrind
  * stated only in its own document. Cite document and section in `ref`.
+ *
+ * 'udb' is the official commit in `sources`. 'udb-fork' is the fork commit there,
+ * for what the official one lacks or has in another version.
  */
-export const EDGE_SOURCES = new Set(['udb', 'isa-manual', 'clang', 'spec']);
+export const EDGE_SOURCES = new Set(['udb', 'udb-fork', 'isa-manual', 'clang', 'spec']);
+
+/**
+ * The UDB commit the data was generated from, in words. For a fork, also the
+ * official commit it is based on.
+ */
+export function udbSourceLabel(graph = graphData, digits = 12) {
+  const short = (source) => (source?.commit ?? 'unknown').slice(0, digits);
+  const official = graph?.sources?.udb;
+  const read = graph?.generatedFrom;
+  if (!read || read.repo === official?.repo) return `riscv-unified-db ${short(official)}`;
+  return `${read.repo} ${short(read)}, based on ${official?.repo} ${short(official)}`;
+}
 
 // ---------------------------------------------------------------------------
 // Derived views (same shape as the flat tables they replace)

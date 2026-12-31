@@ -1,7 +1,19 @@
-# Where CSR source links point
+# Where UDB data says it came from
 
-Each CSR synced from riscv-unified-db (UDB) has a `source` link: a repository, a full
-commit and a path. It must open the file the data was read from.
+Data synced from riscv-unified-db (UDB) names a repository, a full commit and a path. They
+must lead to the file the data was read from.
+
+| file in `src/` | how a record names its source |
+|---|---|
+| `riscv_extensions.json` | each CSR has a `source` link |
+| `instruction-metadata.json` | each instruction has a `source` link and its commit |
+| `isa-dependency-graph.json` | `src` (or `verified`) is a key of `sources` |
+| `isa-params.json` | `origin` is a key of `sources`; without one it is `udb` |
+| `profile-optional.json` | not recorded |
+
+In the graph and the parameters, `sources.udb` is the official baseline,
+`sources.udb-fork` is the fork's commit, if there is one, and `generatedFrom` is the one
+the sync read. The page exports and the pocket guide name both commits.
 
 An official sync needs no options, and links to the checkout's commit:
 
@@ -17,6 +29,9 @@ node scripts/sync_udb_extensions.cjs ../riscv-unified-db \
   --revision=<official commit> --fork=<owner>/riscv-unified-db@<fork commit>
 ```
 
+`seed-dependency-graph.mjs`, `sync_udb_params.mjs` and `sync_instruction_metadata.mjs` take
+the same two options, and `integration/run-syncs.sh` passes them to all four.
+
 `scripts/udb-source-links.cjs` compares each file with those commits:
 
 | the file as read is | link |
@@ -25,6 +40,9 @@ node scripts/sync_udb_extensions.cjs ../riscv-unified-db \
 | otherwise, the same in the fork commit | the fork |
 | in neither, with `--fork` | none; the sync stops and writes nothing |
 | in neither, without `--fork` | removed, with a warning |
+
+That is for CSRs. The other three syncs stop and write nothing when a file is in neither
+commit, or when a commit below cannot be used.
 
 Checking that a link opens is not enough. GitHub also serves a fork's commits under the
 official repository's address, and a file the fork changed exists in both.
@@ -41,5 +59,9 @@ official repository's address, and a file the fork changed exists in both.
 
 ## Not covered
 
-`sync_instruction_metadata.mjs` still writes official links only. `isa-params.json` and
-`isa-dependency-graph.json` name one official commit, also when a fork added to them.
+- **A record is credited as a whole file.** If the fork changes one line of a parameter,
+  all of that parameter cites the fork.
+- **An extension's own catalogue entry has no source field.** Its node in the graph says
+  where UDB's definition came from.
+- **`profile-optional.json` names no source.** It is a plain list for each profile.
+- **The links on the instruction pages are labelled "Unified DB"** for a fork's file too.

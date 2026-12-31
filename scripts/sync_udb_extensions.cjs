@@ -31,7 +31,7 @@ const path = require('path');
 // hoisted, so a later require would be in the TDZ when pass 1 runs.
 const YAML = require('yaml');
 const { manualVersions, pickVersion, reconcileStatus } = require('./udb-status.cjs');
-const { sourceLinks } = require('./udb-source-links.cjs');
+const { sourceLinks, sourceOptions } = require('./udb-source-links.cjs');
 const { planDiscovery, uncataloguedFiles } = require('./udb-discovery.cjs');
 const { EXTENSION_ALIASES, UPSTREAM_PHANTOM_EXTENSIONS } = require('./check-udb-completeness.mjs');
 
@@ -39,8 +39,6 @@ const workspaceRoot = process.cwd();
 const catalogPath = path.join(workspaceRoot, 'src', 'riscv_extensions.json');
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
-const revisionArg = args.find((a) => a.startsWith('--revision='))?.slice(11);
-const forkArg = args.find((a) => a.startsWith('--fork='))?.slice(7);
 const udbArg = args.find((a) => !a.startsWith('--'));
 const udbRoot = udbArg
   ? path.resolve(udbArg)
@@ -756,8 +754,7 @@ try {
   const { links, warnings } = sourceLinks({
     root: udbRoot,
     files: csrFiles.map(relativeToUdb),
-    revision: revisionArg,
-    fork: forkArg,
+    ...sourceOptions(args),
   });
   csrLinks = links;
   for (const warning of warnings) console.warn('  warning: ' + warning);

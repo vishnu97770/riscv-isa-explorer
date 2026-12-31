@@ -293,10 +293,14 @@ function fixture(t, { scope = SCOPE, udbFiles = {} } = {}) {
     `${JSON.stringify({ z_integer: [CURATED], s_trap: [] }, null, 2)}\n`,
   );
   write('scripts/udb-discovery-scope.json', JSON.stringify(scope));
-  write(
-    'scripts/seed-dependency-graph.mjs',
-    fs.readFileSync(path.join(root, 'scripts', 'seed-dependency-graph.mjs')),
-  );
+  for (const name of [
+    'seed-dependency-graph.mjs',
+    'udb-source-links.cjs',
+    'kernel-git.mjs',
+    'upstream-history-lib.mjs',
+  ]) {
+    write(`scripts/${name}`, fs.readFileSync(path.join(root, 'scripts', name)));
+  }
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
 
   const node = (...args) => spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8' });

@@ -149,4 +149,54 @@ function sourceLinks({ root, files, revision, fork }) {
   };
 }
 
-module.exports = { sourceLinks, OFFICIAL_REPO };
+/**
+ * Which source each of `files` came from, for the data files that name their
+ * sources once and refer to them per record.
+ *
+ * Returns { sources, generatedFrom, origin, link }:
+ *   sources        `udb`, the official baseline, and `udb-fork` if `fork` is given
+ *   generatedFrom  the repository and commit that were read
+ *   origin(file)   the key in `sources` whose commit has the file as it was read
+ *   link(file)     the link to it there
+ *
+ * Throws, so that nothing is written, when a file cannot be credited to either.
+ * Only a folder without Git data and without `revision` is let through: its
+ * commit is recorded as "unknown".
+ */
+function attribute({ root, files, revision, fork }) {
+  if (!revision && fork === undefined && !isCheckout(root)) {
+    const unknown = { repo: OFFICIAL_REPO, commit: 'unknown' };
+    return {
+      sources: { udb: unknown },
+      generatedFrom: unknown,
+      origin: () => 'udb',
+      link: () => null,
+    };
+  }
+  const { links, warnings } = sourceLinks({ root, files, revision, fork });
+  if (files.some((file) => !links.get(file))) {
+    throw new Error(`cannot tell where the data came from:\n  ${warnings.join('\n  ')}`);
+  }
+  const [, forkRepo, forkCommit] = fork?.match(FORK_ARG) ?? [];
+  const official = {
+    repo: OFFICIAL_REPO,
+    commit: revision || git(root, ['rev-parse', 'HEAD']).trim(),
+  };
+  const forked = forkRepo ? { repo: forkRepo, commit: forkCommit } : null;
+  const inFork = (file) =>
+    forked && links.get(file)?.startsWith(`https://github.com/${forkRepo}/blob/${forkCommit}/`);
+  return {
+    sources: { udb: official, ...(forked ? { 'udb-fork': forked } : {}) },
+    generatedFrom: forked ?? official,
+    origin: (file) => (inFork(file) ? 'udb-fork' : 'udb'),
+    link: (file) => links.get(file) ?? null,
+  };
+}
+
+/** The --revision= and --fork= options, which every UDB sync takes alike. */
+function sourceOptions(args) {
+  const value = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+  return { revision: value('revision'), fork: value('fork') };
+}
+
+module.exports = { sourceLinks, attribute, sourceOptions, OFFICIAL_REPO };

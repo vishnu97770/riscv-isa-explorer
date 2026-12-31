@@ -27,13 +27,17 @@
  * verbatim so a scope evaluator can be written later without re-syncing.
  *
  * Usage: node scripts/sync_udb_params.mjs <path-to-riscv-unified-db>
+ *          [--revision=<official commit>] [--fork=<owner>/<repo>@<commit>]
+ *
+ * A checkout of a fork needs both options; see docs/udb-source-links.md.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import YAML from 'yaml';
+import { attribute, sourceOptions } from './udb-source-links.cjs';
 
-const udbDir = process.argv[2];
+const args = process.argv.slice(2);
+const udbDir = args.find((arg) => !arg.startsWith('--'));
 if (!udbDir) {
   console.error('Usage: node scripts/sync_udb_params.mjs <path-to-riscv-unified-db>');
   process.exit(2);
@@ -43,17 +47,6 @@ const paramDir = path.join(udbDir, 'spec', 'std', 'isa', 'param');
 if (!fs.existsSync(paramDir)) {
   console.error(`Could not find ${paramDir}`);
   process.exit(2);
-}
-
-function udbCommit() {
-  try {
-    return execFileSync('git', ['-C', udbDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  } catch {
-    // A tarball or an export has no git dir. Recording "unknown" is honest and
-    // still lets the file be regenerated; failing here would block a sync for a
-    // reason that has nothing to do with the data.
-    return 'unknown';
-  }
 }
 
 /**
@@ -106,6 +99,18 @@ const files = fs
   .readdirSync(paramDir)
   .filter((f) => f.endsWith('.yaml'))
   .sort();
+const PARAM_PATH = 'spec/std/isa/param';
+let source;
+try {
+  source = attribute({
+    root: udbDir,
+    files: files.map((file) => `${PARAM_PATH}/${file}`),
+    ...sourceOptions(args),
+  });
+} catch (err) {
+  console.error(`ERROR: ${err.message}\nAborting without writing the parameters.`);
+  process.exit(1);
+}
 const params = {};
 const problems = [];
 
@@ -147,6 +152,7 @@ for (const file of files) {
     definedBy: normalise(doc.definedBy ?? null),
     ...(doc.requirements ? { requirements: normalise(doc.requirements) } : {}),
     src: file,
+    ...(source.origin(`${PARAM_PATH}/${file}`) === 'udb-fork' ? { origin: 'udb-fork' } : {}),
   };
 }
 
@@ -162,16 +168,17 @@ const out = {
     'Definitions only: what each parameter is, what values it admits, and the conditions under ' +
     'which it exists. No values are chosen here. Parameter CONSTRAINTS live in ' +
     'isa-dependency-graph.json and refer to these names; tests/isa-params.test.mjs enforces that ' +
-    'every constraint names a parameter defined here and carries a value its schema admits.',
+    'every constraint names a parameter defined here and carries a value its schema admits. ' +
+    'A definition comes from sources.udb unless its origin names another source; generatedFrom ' +
+    'is the checkout that was read.',
   version: 1,
   sources: {
-    udb: {
-      repo: 'riscv/riscv-unified-db',
-      commit: udbCommit(),
-      branch: 'main',
-      path: 'spec/std/isa/param',
-    },
+    udb: { ...source.sources.udb, branch: 'main', path: PARAM_PATH },
+    ...(source.sources['udb-fork']
+      ? { 'udb-fork': { ...source.sources['udb-fork'], path: PARAM_PATH } }
+      : {}),
   },
+  generatedFrom: source.generatedFrom,
   // Sorted so a re-sync of unchanged upstream data produces a byte-identical
   // file and the weekly job opens no pull request.
   params: Object.fromEntries(

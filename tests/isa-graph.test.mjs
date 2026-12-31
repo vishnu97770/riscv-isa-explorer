@@ -66,10 +66,10 @@ test('Smsdia brings in Smsd and Sm, each edge cited to UDB', () => {
   // edge an exported configuration names Smsdia alone and UDB rejects it.
   const { Smsd, Smsdia } = DEPENDENCY_GRAPH.nodes;
   assert.deepEqual(Smsdia.requires, [
-    { ext: 'Smsd', src: 'udb', ref: 'Smsdia.yaml requirements.extension' },
+    { ext: 'Smsd', src: 'udb-fork', ref: 'Smsdia.yaml requirements.extension' },
   ]);
   assert.deepEqual(Smsd?.requires, [
-    { ext: 'Sm', src: 'udb', ref: 'Smsd.yaml requirements.extension' },
+    { ext: 'Sm', src: 'udb-fork', ref: 'Smsd.yaml requirements.extension' },
   ]);
   assert.notEqual(Smsd.catalogued, false, 'Smsd needs a catalogue entry to be exported');
 
@@ -82,11 +82,8 @@ test('Smsdia brings in Smsd and Sm, each edge cited to UDB', () => {
 test('Smgeien brings in Smsdia, Smaia and H, and what they need', () => {
   const ref = 'Smgeien.yaml requirements.extension';
   const node = DEPENDENCY_GRAPH.nodes.Smgeien;
-  assert.deepEqual(
-    node?.requires.map((e) => e.ext).sort(),
-    ['H', 'Smaia', 'Smsdia'],
-  );
-  assert.ok(node.requires.every((e) => e.src === 'udb' && e.ref === ref));
+  assert.deepEqual(node?.requires.map((e) => e.ext).sort(), ['H', 'Smaia', 'Smsdia']);
+  assert.ok(node.requires.every((e) => e.src === 'udb-fork' && e.ref === ref));
   assert.ok(catalogIds.includes('Smgeien'), 'Smgeien needs a catalogue entry');
 
   for (const base of ['RV32I', 'RV64I']) {

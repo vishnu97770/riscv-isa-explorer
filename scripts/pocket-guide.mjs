@@ -32,7 +32,7 @@ import {
   NON_MARCH_IDS,
   SINGLE_LETTER_CANONICAL_ORDER,
 } from '../src/marchUtils.js';
-import { resolveSelection } from '../src/isaGraph.js';
+import { resolveSelection, udbSourceLabel } from '../src/isaGraph.js';
 import { PROFILES, PROFILE_METADATA } from '../src/profiles.js';
 import { extensionSupport } from '../src/toolchainSupport.js';
 import { pocketGuidePath, POCKET_GUIDE_DIR } from '../src/profileExport.js';
@@ -241,7 +241,7 @@ function coverPage({ number, editionTitle, editionNote, date, version, udb, site
 <dl class="cover-meta">
 <div><dt>Built</dt><dd>${esc(date)}</dd></div>
 <div><dt>Explorer</dt><dd>v${esc(version)}</dd></div>
-<div><dt>riscv-unified-db</dt><dd>${esc(udb)}</dd></div>
+<div><dt>UDB</dt><dd>${esc(udb)}</dd></div>
 </dl>
 <div class="cover-url">${esc(shortUrl(siteUrl))}</div>
 </section>`;
@@ -556,7 +556,7 @@ export function buildGuide({
   const editionNote = full
     ? `${included.length} ratified extensions and ${profileNames.length} profiles, one page each.`
     : `${infos.get(edition).resolved} extensions: the ${infos.get(edition).mandatory} the profile mandates and everything they require.`;
-  const udb = String(graph?.sources?.udb?.commit ?? '').slice(0, 7) || 'unknown';
+  const udb = udbSourceLabel(graph, 7);
 
   const body = plan
     .map((p) => {

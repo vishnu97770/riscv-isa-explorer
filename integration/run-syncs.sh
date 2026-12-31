@@ -5,8 +5,8 @@
 #
 # <riscv-unified-db> is a checkout of UDB_COMMIT, UDB_FORK_COMMIT, or for the
 # official Explorer EXPLORER_OFFICIAL_UDB_COMMIT (versions.env).
-# Four of the syncs record the commit of the checkout, and the data files name the
-# official one, so with the fork it is put back afterwards.
+# With the fork, each sync that records a source is given both commits, and credits
+# every file to the one that has it (docs/udb-source-links.md).
 #
 # All five or none: if one fails, the data files are put back as they were.
 set -uo pipefail
@@ -23,7 +23,7 @@ case $head in
   "$EXPLORER_OFFICIAL_UDB_COMMIT") official=$head ;;
   "$UDB_FORK_COMMIT")
     fork=("--fork=$(sed -E 's#^https://github.com/(.*)\.git$#\1#' <<<"$UDB_FORK_REPO")@$head")
-    # To tell which CSR files are the fork's, the sync needs the official ones.
+    # To tell which files are the fork's, the syncs need the official ones.
     git -C "$udb" cat-file -e "$UDB_COMMIT^{commit}" 2>/dev/null ||
       git -C "$udb" fetch -q --depth 1 "$UDB_REPO" "$UDB_COMMIT" || exit 1
     ;;
@@ -37,7 +37,6 @@ cd "$explorer" || exit 2
 backup=$(mktemp -d) && cp -p src/*.json "$backup" || exit 1
 finish() {
   local status=$?
-  rm -f src/*.json.bak
   if [ "$status" -ne 0 ]; then
     cp -p "$backup"/*.json src/ || { echo "could not restore src/ from $backup" >&2; exit 1; }
     echo "a sync failed: the data files are as they were" >&2
@@ -45,11 +44,10 @@ finish() {
   rm -rf "$backup"
 }
 trap finish EXIT
-node scripts/sync_udb_extensions.cjs "$udb" --revision="$official" "${fork[@]}" || exit 1
-node scripts/seed-dependency-graph.mjs --udb "$udb" || exit 1
-for sync in sync_udb_params sync_instruction_metadata sync-profile-optional; do
-  node "scripts/$sync.mjs" "$udb" || exit 1
-done
-for file in src/*.json; do
-  [ "$file" = src/riscv_extensions.json ] || sed -i.bak "s/$head/$official/g" "$file" || exit 1
-done
+source=(--revision="$official" "${fork[@]}")
+node scripts/sync_udb_extensions.cjs "$udb" "${source[@]}" || exit 1
+node scripts/seed-dependency-graph.mjs --udb "$udb" "${source[@]}" || exit 1
+node scripts/sync_udb_params.mjs "$udb" "${source[@]}" || exit 1
+node scripts/sync_instruction_metadata.mjs "$udb" "${source[@]}" || exit 1
+# Records no source: its format is a plain list for each profile.
+node scripts/sync-profile-optional.mjs "$udb" || exit 1
