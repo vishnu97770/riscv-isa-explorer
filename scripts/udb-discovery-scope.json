@@ -1,1 +1,22 @@
-{}
+{
+  "Smsd": {
+    "category": "s_mem",
+    "allowDraft": true,
+    "csrs": []
+  },
+  "Smsdia": {
+    "category": "s_interrupt",
+    "allowDraft": true,
+    "csrs": ["msideie", "msideieh", "msideip", "msideiph"]
+  },
+  "Smgeien": {
+    "category": "s_interrupt",
+    "allowDraft": true,
+    "csrs": ["mgeien"]
+  },
+  "Smijt": {
+    "category": "s_interrupt",
+    "allowDraft": true,
+    "csrs": ["mijt"]
+  }
+}

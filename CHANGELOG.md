@@ -21,8 +21,12 @@ someone silently. Each release below records its catalogue size.
   halves, the MSDEI bit (14) in `mip`, `mie`, `sip`, `sie` and `mideleg`, and the
   `NUM_SUPERVISOR_INTERRUPT_DOMAINS` parameter, all from UDB. `MIDELEG_DELEGATABLE`
   now allows bit 14 when Smsdia is selected.
+- **Every UDB sync checks the approved extensions again**, not only when they are first
+  added. One that UDB drops, breaks or takes a CSR from now stops the sync; before, its
+  old data stayed without a word. Removing or renaming one needs a rule in
+  `scripts/udb-discovery-scope.json`, which now lists Smsd, Smsdia, Smgeien and Smijt.
 - **The UDB sync can add extensions the catalogue lacks**, once they are approved in
-  `scripts/udb-discovery-scope.json`. The list is empty, so no entry changes. An
+  `scripts/udb-discovery-scope.json`. An
   approved extension that would arrive incomplete stops the sync, and
   `integration/run-syncs.sh` puts every data file back when a sync fails. See
   `docs/udb-discovery.md`, and `docs/udb-discovery-demo.md` for a run on a real one.

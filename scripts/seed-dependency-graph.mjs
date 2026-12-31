@@ -669,22 +669,45 @@ while (pending.length) {
   collectTargets(node);
 }
 
-// An extension new to the graph must not bring in a requirement UDB cannot
-// resolve: the edge would point at a name nothing defines.
+// An extension new to the graph, or on the approved list, must not bring in a
+// requirement UDB cannot resolve: the edge would point at a name nothing defines.
 if (!checkOnly) {
   const before = fs.existsSync(GRAPH_PATH)
     ? (JSON.parse(fs.readFileSync(GRAPH_PATH, 'utf8')).nodes ?? {})
     : {};
+  const scopePath = path.join(here, 'udb-discovery-scope.json');
+  const scope = fs.existsSync(scopePath) ? JSON.parse(fs.readFileSync(scopePath, 'utf8')) : {};
+  const approved = new Set(Object.keys(scope).map((id) => id.toLowerCase()));
+  const gone = new Map(
+    Object.entries(scope).flatMap(([id, rule]) => [
+      ...(rule.removed ? [[id.toLowerCase(), 'removes']] : []),
+      ...(rule.renamedFrom ? [[rule.renamedFrom.toLowerCase(), 'renames']] : []),
+    ]),
+  );
   const isNew = (id) => !before[id] || before[id].catalogued === false;
-  const missing = catalogIds.filter(isNew).flatMap((id) => {
-    const { requires, requiresOneOf = [] } = nodes[id];
-    const fromUdb = [
-      ...requires.filter((edge) => isUdb(edge.src)).map((edge) => edge.ext),
-      ...requiresOneOf.filter((c) => isUdb(c.src)).flatMap((c) => c.options),
-    ];
-    return fromUdb.filter((ext) => !udbKnown.has(ext)).map((ext) => [id, ext]);
-  });
-  if (missing.length) {
+  const missing = catalogIds
+    .filter((id) => isNew(id) || approved.has(id.toLowerCase()))
+    .flatMap((id) => {
+      const { requires, requiresOneOf = [] } = nodes[id];
+      const fromUdb = [
+        ...requires.filter((edge) => isUdb(edge.src)).map((edge) => edge.ext),
+        ...requiresOneOf.filter((c) => isUdb(c.src)).flatMap((c) => c.options),
+      ];
+      return fromUdb.filter((ext) => !udbKnown.has(ext)).map((ext) => [id, ext]);
+    });
+  // Whoever it is, and whoever says so: nothing may lean on a name that is going.
+  const leaning = catalogIds.flatMap((id) =>
+    [
+      ...nodes[id].requires.map((edge) => edge.ext),
+      ...(nodes[id].requiresOneOf ?? []).flatMap((c) => c.options),
+    ]
+      .filter((ext) => gone.has(ext.toLowerCase()))
+      .map((ext) => [id, ext, gone.get(ext.toLowerCase())]),
+  );
+  for (const [id, ext, verb] of leaning) {
+    console.error(`ERROR: ${id} requires ${ext}, which the approved list ${verb}`);
+  }
+  if (missing.length || leaning.length) {
     for (const [id, ext] of missing) {
       console.error(`ERROR: ${id} requires ${ext}, which this UDB checkout does not have`);
     }
